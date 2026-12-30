@@ -132,7 +132,7 @@ button { font-family: inherit; }
 .b-row { display: flex; justify-content: space-between; margin-top: 8px; }
 .b-row button { font-size: 14px; border: 0; background: none; cursor: pointer; color: var(--ink2); padding: 4px 6px; }
 .b-count { float: right; font-size: 12px; color: var(--ink2); margin: 1px 0 0 10px; }
-.b-more { display: block; width: 100%; margin-top: 12px; font-size: 18px; font-weight: 600; color: var(--ink); background: var(--amber); border: 0; border-radius: 14px; padding: 11px 16px; cursor: pointer; box-shadow: 0 4px 14px rgba(233,168,76,.5); animation: glowbtn 1.8s ease-in-out infinite; }
+.b-more { display: block; width: 100%; margin-top: 11px; font-size: 16px; font-weight: 600; color: var(--ink); background: var(--amber); border: 0; border-radius: 12px; padding: 8px 14px; cursor: pointer; box-shadow: 0 4px 14px rgba(233,168,76,.5); animation: glowbtn 1.8s ease-in-out infinite; }
 .b-more:hover { filter: brightness(1.06); }
 .b-more:focus-visible { outline: 3px solid var(--terra); outline-offset: 2px; }
 @keyframes glowbtn { 50% { box-shadow: 0 4px 22px 4px rgba(233,168,76,.75); } }

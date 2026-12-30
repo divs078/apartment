@@ -4,7 +4,7 @@
    from = where to stand before and after (for things you can't walk through, like the chair and the bed). one = only room for one person */
 export const ACTIONS = {
   desk: { pose: 'desk', label: 'sit at the desk', doing: 'working', divya: [1.95, 4.1], guest: [1.95, 4.1], from: [2.4, 4.3], watch: [2.7, 3.3], one: true },
-  read: { pose: 'read', label: 'sit in the bean bag', doing: 'reading', divya: [6.42, 2.67], guest: [6.42, 2.67], from: [6.0, 3.6], watch: [5.3, 3.4], bias: .6, one: true },
+  read: { pose: 'read', label: 'sit in the bean bag', doing: 'reading', divya: [7.72, 4.07], guest: [7.72, 4.07], from: [6.6, 3.9], watch: [6.3, 4.1], bias: .6, one: true },
   keys: { pose: 'keys', label: 'play the keyboard', doing: 'playing the keyboard', divya: [5.98, 9.5], guest: [5.98, 9.5], from: [6.4, 9.5], watch: [6.9, 8.7], one: true },
   sleep: { pose: 'sleep', label: 'lie down', doing: 'napping', divya: [1.25, 12.38], guest: [1.25, 13.12], z: .26, flat: true, from: [2.7, 11.6], watch: [2.9, 11.75] },
   dance: { pose: 'dance', label: 'dance', doing: 'dancing', divya: [1.05, 10.3], guest: [1.75, 9.55], watch: [1.75, 9.55] },

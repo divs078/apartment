@@ -540,7 +540,7 @@ P_('#rename').addEventListener('click', () => pickStep('name'));
 function drawParts() {
   P_('.pk-tabs').innerHTML = Object.entries(AV.PARTS).map(([k, p]) => `<button type="button" role="tab" data-part="${k}" aria-selected="${k === part}" ${k === part ? '' : 'tabindex="-1"'}>${p.label}</button>`).join('');
   const p = AV.PARTS[part], on = v => p.many ? draft[part].includes(v) : draft[part] === v, sw = p.swatches || AV.CLOTH, now = draft[p.color];
-  const colour = part === 'skin' || (part === 'hair' && draft.hair) || (p.many ? draft.extras.some(x => ['glasses', 'backpack'].includes(x)) : part === 'bottom' ? draft.top !== 'dress' : draft[part]);
+  const colour = p.color && (part === 'skin' || (part === 'hair' && draft.hair) || (p.many ? draft.extras.some(x => ['glasses', 'headphones', 'backpack'].includes(x)) : part === 'bottom' ? draft.top !== 'dress' : draft[part]));
   P_('.pk-opts').innerHTML = (p.options ? `<div class="pk-chips">${p.options.map(([v, n]) => `<button type="button" data-v="${v}" aria-pressed="${on(v)}">${n}</button>`).join('')}</div>` : '')
     + (part === 'bottom' && draft.top === 'dress' ? '<p class="fine">you’re wearing a dress, so this won’t show.</p>' : '') + (part === 'hair' && draft.hat === 'hijab' ? '<p class="fine">your hijab covers your hair.</p>' : '')
     + (colour ? `<div class="pk-colors">${sw.map(c => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="colour ${c}" aria-pressed="${c === now}"></button>`).join('')}<label class="pk-any" style="--c:${now}" title="any colour"><input type="color" value="${now}" aria-label="any other colour"></label></div>` : '');
