@@ -139,7 +139,7 @@ export const finance = {
 export const places = {
   countries: ['usa', 'canada', 'mexico', 'guatemala', 'england', 'france', 'monaco', 'belgium', 'netherlands', 'italy', 'vatican city', 'austria', 'czech republic', 'hungary', 'ethiopia', 'india', 'vietnam', 'indonesia'],
   soon: ['spain', 'portugal', 'morocco'],
-  states: ['alabama', 'california', 'delaware', 'florida', 'georgia', 'illinois', 'maryland', 'massachusetts', 'nevada', 'new jersey', 'new york', 'north carolina', 'pennsylvania', 'tennessee', 'texas', 'virginia', 'washington', 'west virginia'],
+  states: ['alabama', 'california', 'delaware', 'florida', 'georgia', 'illinois', 'maryland', 'massachusetts', 'nevada', 'new jersey', 'new york', 'north carolina', 'pennsylvania', 'south carolina', 'tennessee', 'texas', 'virginia', 'washington', 'west virginia'],
   tiny: { monaco: [43.7, 7.4], 'vatican city': [41.9, 12.45] },   // too small to colour in, so they get a dot: [lat, lon]
 };
 /* trip blog posts. write the story in post (leave a blank line between paragraphs). photos: ['images/travel/austin-1.jpg', ...]
