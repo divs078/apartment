@@ -22,7 +22,7 @@ function work() {
     ${w.text ? `<p>${esc(w.text)}</p>` : ''}${w.tags?.length ? chips(w.tags) : ''}</div></li>`).join('')}</ol>`;
 }
 
-const MAP_VIEWS = { world: [0, 14, 360, 135], usa: [52, 38, 72, 27], europe: [150, 34, 72, 27] };
+const MAP_VIEWS = { world: [0, 14, 360, 135], usa: [52, 38, 72, 27], europe: [150, 34, 72, 27], asia: [228, 53.5, 128, 48] };
 function travelMap() {
   const P = C.places, seen = P.countries.filter(n => !P.tiny[n]);
   const dots = Object.entries(P.tiny).map(([n, [lat, lon]]) => { const [x, y] = project(lon, lat); return `<circle class="pin country" cx="${x}" cy="${y}" fill="#c0563f"/>`; }).join('');
@@ -127,7 +127,8 @@ function nycPanel(ctx) {
 export const PANELS = {
   photo: { icon: '🖼️', title: "hi, i'm divya", body: () => C.about.map(l => `<p>${esc(l)}</p>`).join('') },
   laptop: { icon: '💻', title: "the work i've done", body: work },
-  product: { icon: '🗂️', title: 'product', body: () => C.product.projects.length ? list(C.product.projects, p => card(p.title, p.date, p.text, links(p))) : ph(C.product.placeholder) },
+  product: { icon: '🗂️', title: 'product', body: () => (C.product.projects.length ? h('projects') + list(C.product.projects, p => card(p.title, p.date, p.text, links(p))) : ph(C.product.placeholder))
+    + (C.product.leadership.length ? h('leadership') + list(C.product.leadership, p => card(p.title, meta(p), p.text)) : '') },
   letters: { icon: '✉️', title: 'say hi', body: () => `<p class="lead">the best way to reach me:</p><div class="links">${C.contact.map(l => !l.href ? `<div class="soon"><span>${esc(l.icon)}</span>${esc(l.text)}<i>coming soon</i></div>` : `<a href="${esc(l.href)}" target="_blank" rel="noopener"><span>${esc(l.icon)}</span>${esc(l.text)}</a>`).join('')}</div>` },
   gt: { icon: '🐝', title: 'georgia tech', body: () => { const G = C.georgiaTech; return `<p class="lead">${esc(G.title)} · ${esc(G.date)}</p>`
     + G.sections.map(x => h(x.name) + `<ul class="plain points">${x.points.map(([b, t]) => `<li><b>${esc(b)}</b>${t ? `: ${esc(t)}` : ''}</li>`).join('')}</ul>`).join('') + `<p class="fine">${esc(G.more)}</p>`; } },

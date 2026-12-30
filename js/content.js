@@ -34,6 +34,9 @@ export const contact = [
   { label: 'substack', href: 'https://substack.com/@divyasharma0784', text: '@divyasharma0784', icon: '✎' },
 ];
 
+// product @ gt shows up in two places: the laptop (work) and the second monitor (product)
+const productAtGT = "Scaled Georgia Tech's product management club to 600+ members and grew project applications 10x, from about 50 to 500. Managed 6 client projects and 14-week roadmaps for about 50 fellows across Google, Microsoft, Coca-Cola, UPS and Home Depot.";
+
 /* ---------- work (the laptop): internships + full-time ----------
    type: 'fulltime' | 'internship' | 'research' | 'leadership' | 'role'
    dates are 'YYYY-MM'; end: null means present */
@@ -41,7 +44,7 @@ export const work = [
   { org: 'Microsoft', team: 'Customer Solutions and Incubations', role: 'Technical Program Manager', type: 'fulltime', start: '2026-03', end: null, text: '', tags: [] },
   { org: 'Microsoft', team: 'Customer Solutions and Incubations', role: 'Technical Program Management Intern', type: 'internship', start: '2025-05', end: '2025-08', text: '', tags: [] },
   { org: 'Emory University', role: 'Machine Learning Researcher', type: 'research', start: '2025-01', end: '2025-05', text: 'Studied brain reward pathways and built Unity-based environments for behavioral experiments.', tags: ['machine learning', 'neuroscience', 'unity'] },
-  { org: 'Product @ GT', role: 'President', type: 'leadership', start: '2024-08', end: '2025-06', text: "Scaled Georgia Tech's product management club to 600+ members and grew project applications 10x, from about 50 to 500. Managed 6 client projects and 14-week roadmaps for about 50 fellows across Google, Microsoft, Coca-Cola, UPS and Home Depot.", tags: ['product management', 'leadership'] },
+  { org: 'Product @ GT', role: 'President', type: 'leadership', start: '2024-08', end: '2025-06', text: productAtGT, tags: ['product management', 'leadership'] },
   { org: 'Adversarial Risk Management', role: 'Software Engineer + Product', type: 'role', start: '2024-08', end: '2024-12', text: 'First product hire helping build an enterprise threat-profiling platform for cyber risk.', tags: ['cybersecurity', '0 → 1 product'] },
   { org: 'Microsoft', team: 'Customer Solutions and Incubations', role: 'Technical Program Management Intern', type: 'internship', start: '2024-05', end: '2024-08', text: '', tags: [] },
   { org: 'Georgia Tech VIP Program', role: 'NLP Researcher', type: 'research', start: '2023-08', end: '2024-05', text: 'Explored how language models can guide robotic systems.', tags: ['NLP', 'robotics'] },
@@ -54,10 +57,14 @@ export const work = [
 const wearWhatever = { title: 'Wear Whatever', date: 'dec 2026', repo: 'https://github.com/divs078/wear-whatever', demo: 'https://divs078.github.io/wear-whatever/' };
 
 /* ---------- product (the second monitor on the desk) ----------
-   { title: '...', date: '...', text: 'what it is + what i did', repo: 'https://github.com/…', demo: 'https://…' } */
+   projects: { title: '...', date: '...', text: 'what it is + what i did', repo: 'https://github.com/…', demo: 'https://…' }
+   leadership: { title: '...', org: '...', date: '...', text: '...' } */
 export const product = {
   projects: [
     { ...wearWhatever, text: 'I buy too many clothes, and not always intentionally, so I built a tool that finds your style in what you already save. It’s easy to save hundreds of outfits without noticing what they have in common. Wear Whatever describes your taste, lets you correct it, and shows how something new compares before you buy it. No closet photos needed.' },
+  ],
+  leadership: [
+    { title: 'President', org: 'Product @ GT', date: 'aug 2024 – jun 2025', text: productAtGT },
   ],
   placeholder: 'product case studies, specs + repos go here.',
 };
