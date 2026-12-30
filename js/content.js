@@ -57,7 +57,7 @@ const wearWhatever = { title: 'Wear Whatever', date: 'dec 2026', repo: 'https://
    { title: '...', date: '...', text: 'what it is + what i did', repo: 'https://github.com/…', demo: 'https://…' } */
 export const product = {
   projects: [
-    { ...wearWhatever, text: 'Figuring out my personal style is something I’ve struggled with, so I built a tool that finds it in what you already save. It’s easy to save hundreds of outfits without noticing what they have in common. Wear Whatever describes your taste, lets you correct it, and shows how something new compares before you buy it. No closet photos needed.' },
+    { ...wearWhatever, text: 'I buy too many clothes, and not always intentionally, so I built a tool that finds your style in what you already save. It’s easy to save hundreds of outfits without noticing what they have in common. Wear Whatever describes your taste, lets you correct it, and shows how something new compares before you buy it. No closet photos needed.' },
   ],
   placeholder: 'product case studies, specs + repos go here.',
 };
@@ -258,7 +258,7 @@ export const fashion = {
   interests: ['fashion technology', 'fashion-tech startups & products', 'AI-powered fashion experiences', 'digital wardrobes', 'personal styling technology', 'consumer behavior & fashion'],
   // fashion tech projects: { title: '...', date: '...', text: '...', repo: 'https://github.com/…', demo: 'https://…' }
   projects: [
-    { ...wearWhatever, text: 'I’ve struggled with finding my own style, so I made an AI stylist that never tells you what not to wear. Save outfits you love and it sums up your style in three words, then suggests secondhand pieces to match. The full version uses AI to read screenshots of your own boards.' },
+    { ...wearWhatever, text: 'I buy too much, sometimes without really thinking about it, so I made an AI stylist that helps you shop with more intention and never tells you what not to wear. Save outfits you love and it sums up your style in three words, then suggests secondhand pieces to match. The full version uses AI to read screenshots of your own boards.' },
   ],
   designs: [],     // designs (sewing table): { title: '...', image: 'images/designs/….jpg', note: '...' }
   outfits: [],     // outfit ideas (clothing rack): { title: '...', note: '...' }
