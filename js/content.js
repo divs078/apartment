@@ -199,7 +199,8 @@ export const dance = {
     "i grew up on kathak. i trained for 15 years with guru uttara bhave and earned a diploma from bharati vidyapeeth university.",
     "in college i danced and choreographed a little. now i'm back to being a beginner, taking classes around new york and trying styles i've never done before.",
   ],
-  videos: [        // youtube links play right in the panel
+  videos: [        // youtube links play right in the panel. add text: '...' for a short note
+    { title: 'my TEDx talk on feminism in dance', style: 'TEDxUStreetWomen', text: 'in high school, i gave a TEDx talk about feminism in dance. some of the choreographies i learned had outdated ideas about gender, so i performed a feminist version of a well-known one.', url: 'https://youtu.be/xMqDb2yFjf8' },
     { title: 'O Rey Chhori', style: '', url: 'https://youtu.be/UlQaAVx2AgM' },
   ],
   placeholder: 'videos + choreography go here.',

@@ -96,7 +96,7 @@ function instrumentsPanel() {
     ${i.text ? `<p>${esc(i.text)}</p>` : ''}${i.videos?.length ? `<div class="vids">${i.videos.map((v, k) => `<video controls playsinline preload="none" poster="${esc(v.poster)}" src="${esc(v.src)}" aria-label="${esc(i.name)} video ${k + 1}"></video>`).join('')}</div>` : ''}${i.placeholder ? ph(`what i’m learning on the ${i.name} + recordings.`) : ''}</li>`);
 }
 const ytId = url => url.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/)?.[1];
-const danceVideo = v => { const id = ytId(v.url); return card(v.title, v.style, '', (id ? `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>` : '') + `<a href="${esc(v.url)}" target="_blank" rel="noopener">watch on youtube →</a>`); };
+const danceVideo = v => { const id = ytId(v.url); return card(v.title, v.style, v.text || '', (id ? `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>` : '') + `<a href="${esc(v.url)}" target="_blank" rel="noopener">watch on youtube →</a>`); };
 
 const reading = () => {
   const R = C.reading, any = R.now.length + R.finished.length + R.wishlist.length;
