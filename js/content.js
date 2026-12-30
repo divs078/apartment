@@ -17,14 +17,47 @@ export const about = [
   "on the side, i'm always picking up new hobbies. outside of my day job i work in wedding planning and fashion tech. i recently signed up for a half marathon, and i love yoga, dance and learning new instruments.",
 ];
 
-/* ---------- the little speech bubble on your first visit ---------- */
+/* ---------- what i say the first time you talk to me ---------- */
 export const intro = [
   "oh, hi! didn't see you there!",
   "i'm divya — currently navigating life in new york, building things in tech, and trying to figure out what i want to do with the rest of my life.",
   'i work in AI and product, love exploring new places, and have a habit of picking up approximately seventeen hobbies at once.',
   "when i'm not working, you'll probably find me running, at corepower, taking a dance class, planning my next trip, or convincing myself i'll finally get good at guitar.",
-  'anyway, welcome to my little apartment! walk around and press E (or tap) on anything that catches your eye ✦',
+  'anyway, welcome to my little apartment!',
 ];
+
+/* ---------- the visitors you can come in as (rendered in blender) ---------- */
+export const guests = [
+  { id: 'tourist', name: 'the tourist' },
+  { id: 'student', name: 'the student' },
+  { id: 'artist', name: 'the artist' },
+  { id: 'runner', name: 'the runner' },
+  { id: 'barista', name: 'the barista' },
+  { id: 'neighbor', name: 'the neighbor' },
+];
+
+/* ---------- the rest of what i say ---------- */
+export const chat = {
+  wave: 'come say hi!',
+  again: ['hi again! make yourself at home.'],
+  askTour: 'oh, do you want a tour?',
+  yesTour: 'yes, show me around!', noTour: 'i’ll look around myself', askCoffee: 'could i get a coffee?',
+  no: ['of course! open anything that catches your eye, and come find me if you want a coffee ✦'],
+  makingCoffee: 'one second, making your coffee…',
+  coffee: ['here you go, one blackberry latte!'],
+  chair: ['oh, take my chair!'],
+  // the tour, in order. act: what i do there (see js/actions.js). open: what "look closer" shows
+  tour: [
+    { act: 'desk', open: 'laptop', text: 'this is my desk. i’m at microsoft, where i do a lot of agent building and security work. my product projects are on the second monitor.' },
+    { act: 'coffee', open: 'coffee', text: 'the coffee bar! i worked as a barista in college, and these days i mostly make coffee for friends. here, have a blackberry latte.' },
+    { act: 'map', open: 'map', text: 'everywhere i’ve been is coloured in. i spent two months backpacking solo in southeast asia.' },
+    { act: 'read', open: 'cork', text: 'this is the nook. the corkboard has my tech and society work, and the cushions are for reading.' },
+    { act: 'closet', open: 'rack', text: 'my closet! ever since moving to new york i’ve been getting more and more into fashion tech. you can pick my outfit here, too.' },
+    { act: 'dance', open: 'dance', text: 'the studio! i grew up on kathak and trained for 15 years. now i take classes all around new york. dance with me!' },
+    { act: 'sleep', open: 'bed', text: 'and this is my bedroom, where i think about everything right before i fall asleep.' },
+  ],
+  tourEnd: ['that’s the whole place! stay as long as you like, and come find me if you want a coffee ✦'],
+};
 
 /* ---------- contact (the letter tray) ---------- */
 export const contact = [
@@ -200,8 +233,8 @@ export const dance = {
     "in college i danced and choreographed a little. now i'm back to being a beginner, taking classes around new york and trying styles i've never done before.",
   ],
   videos: [        // youtube links play right in the panel. add text: '...' for a short note
-    { title: 'my TEDx talk on feminism in dance', style: 'TEDxUStreetWomen', text: 'in high school, i gave a TEDx talk about feminism in dance. some of the choreographies i learned had outdated ideas about gender, so i performed a feminist version of a well-known one.', url: 'https://youtu.be/xMqDb2yFjf8' },
     { title: 'O Rey Chhori', style: '', url: 'https://youtu.be/UlQaAVx2AgM' },
+    { title: 'my TEDx talk on feminism in dance', style: 'TEDxUStreetWomen', text: 'in high school, i gave a TEDx talk about feminism in dance. some of the choreographies i learned had outdated ideas about gender, so i performed a feminist version of a well-known one.', url: 'https://youtu.be/xMqDb2yFjf8' },
   ],
   placeholder: 'videos + choreography go here.',
 };

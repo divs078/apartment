@@ -33,7 +33,7 @@ button { font-family: inherit; }
 .chip, .btn { font-size: 15px; color: var(--cream); background: rgba(36,26,34,.72); backdrop-filter: blur(6px); border: 1.5px solid rgba(246,236,218,.22); border-radius: 999px; padding: 6px 14px; }
 .btn { cursor: pointer; }
 .btn:hover { border-color: var(--amber); }
-.btn:focus-visible, #prompt:focus-visible, .rlabel:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.btn:focus-visible, #prompt:focus-visible, #act:focus-visible, .rlabel:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 .btn[aria-pressed="true"] { background: var(--amber); color: var(--ink); border-color: var(--amber); }
 /* along the bottom: a key for each room, about me, contact me */
 #dock { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: var(--dock); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px env(safe-area-inset-bottom, 0px); background: rgba(36,26,34,.8); border-top: 1.5px solid rgba(246,236,218,.14); }
@@ -47,6 +47,8 @@ button { font-family: inherit; }
 #dockRooms button[aria-expanded="true"] { background: var(--c); border-color: var(--c); color: var(--ink); }
 #dockRooms button[aria-expanded="true"] span { transform: rotate(180deg); }
 #dock #aboutBtn, #dock #contactBtn { color: var(--ink); background: var(--cream); border-color: var(--cream); }
+#dock #tourBtn { color: var(--ink); background: var(--sage); border-color: var(--sage); }
+#dock #tourBtn:hover { border-color: #fff; }
 #dock #contactBtn { background: var(--amber); border-color: var(--amber); }
 #dock #aboutBtn:hover, #dock #contactBtn:hover { border-color: #fff; }
 
@@ -65,18 +67,42 @@ button { font-family: inherit; }
 .rlabel::after { content: ''; position: absolute; left: 50%; bottom: -5px; width: 8px; height: 8px; background: inherit; transform: translateX(-50%) rotate(45deg); border-radius: 2px; }
 
 /* interaction prompt */
-#prompt { position: absolute; left: 0; top: 0; z-index: 3; font-size: 15px; color: var(--ink); background: var(--paper); border: 0; border-radius: 14px; padding: 6px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.35); white-space: nowrap; cursor: pointer; }
-#prompt kbd { font-family: inherit; font-size: 13px; font-weight: 600; background: var(--amber); border-radius: 6px; padding: 1px 7px; margin-left: 5px; }
-#prompt:not([hidden]) { animation: pop .25s ease-out; }
+#prompts { position: absolute; left: 0; top: 0; z-index: 3; display: grid; justify-items: center; gap: 5px; }
+#prompt, #act { font-size: 15px; color: var(--ink); background: var(--paper); border: 0; border-radius: 14px; padding: 6px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.35); white-space: nowrap; cursor: pointer; }
+#act { background: var(--sage); }
+#prompt kbd, #act kbd { font-family: inherit; font-size: 13px; font-weight: 600; background: var(--amber); border-radius: 6px; padding: 1px 7px; margin-left: 5px; }
+#prompt:not([hidden]), #act:not([hidden]) { animation: pop .25s ease-out; }
 @keyframes pop { from { opacity: 0; } }
 
-/* intro speech bubble */
+/* divya's name tag */
+#dtag { position: absolute; left: 0; top: 0; z-index: 2; font-size: 13px; color: var(--ink); background: var(--rose); border: 0; border-radius: 999px; padding: 2px 11px; box-shadow: 0 4px 12px rgba(0,0,0,.3); white-space: nowrap; cursor: pointer; }
+#dtag b { font-style: italic; }
+
+/* who's visiting? */
+#picker { width: min(660px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); overflow: auto; border: 0; border-radius: 24px; padding: 24px 24px 20px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+#picker::backdrop { background: rgba(20,14,19,.5); }
+#picker h2 { margin: 0; font-size: 30px; font-style: italic; font-weight: 600; }
+#picker p { margin: 4px 0 14px; color: var(--ink2); }
+.guests { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.guest { display: grid; justify-items: center; gap: 2px; background: #fff; border: 2px solid rgba(46,33,41,.1); border-radius: 18px; padding: 8px 6px 11px; cursor: pointer; color: var(--ink); font-size: 16px; font-weight: 600; }
+.guest img { height: min(168px, 23vh); max-width: 100%; object-fit: contain; transform: scale(1.22); }
+.guest:hover, .guest[aria-current] { border-color: var(--amber); background: #fff8ec; }
+.guest:focus-visible { outline: 3px solid var(--terra); outline-offset: 2px; }
+#picker .btn { color: var(--ink); background: none; border-color: rgba(46,33,41,.25); }
+#picker .btn[aria-pressed="true"] { background: var(--amber); border-color: var(--amber); }
+
+/* speech bubble */
 #bubble { position: absolute; left: 0; top: 0; z-index: 4; width: min(320px, 86vw); background: var(--paper); color: var(--ink); border-radius: 18px; padding: 14px 16px 10px; box-shadow: 0 10px 30px rgba(0,0,0,.4); display: none; }
 #bubble.show { display: block; }
 #bubble::after { content: ''; position: absolute; left: 50%; bottom: -8px; width: 16px; height: 16px; background: var(--paper); transform: translateX(-50%) rotate(45deg); border-radius: 3px; }
 .b-text { margin: 0; font-size: 16px; line-height: 1.5; min-height: 3em; }
 .b-row { display: flex; justify-content: space-between; margin-top: 8px; }
 .b-row button { font-size: 14px; border: 0; background: none; cursor: pointer; color: var(--ink2); padding: 4px 6px; }
+.b-choices { display: grid; gap: 6px; margin-top: 10px; }
+.b-choices:empty { display: none; }
+.b-choices button { font-size: 15px; font-weight: 600; text-align: left; color: var(--ink); background: rgba(233,168,76,.2); border: 1.5px solid transparent; border-radius: 12px; padding: 8px 12px; cursor: pointer; }
+.b-choices button:hover { border-color: var(--amber); }
+.b-choices button:focus-visible, .b-row button:focus-visible { outline: 3px solid var(--terra); }
 .b-next { font-weight: 600; color: var(--terra) !important; }
 
 #hint { position: absolute; z-index: 3; bottom: calc(var(--dock) + 12px); left: 50%; transform: translateX(-50%); margin: 0; font-size: 14px; font-style: italic; color: rgba(246,236,218,.75); background: rgba(36,26,34,.55); padding: 5px 14px; border-radius: 999px; white-space: nowrap; pointer-events: none; animation: fadehint 1s 14s forwards; }

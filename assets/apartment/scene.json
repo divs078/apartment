@@ -2085,5 +2085,35 @@
   ],
   "frames": 7,
   "path": "avatar/{outfit}/{dir}{frame}.webp"
+ },
+ "guests": {
+  "ids": [
+   "tourist",
+   "student",
+   "artist",
+   "runner",
+   "barista",
+   "neighbor"
+  ],
+  "path": "guests/{outfit}/{dir}{frame}.webp"
+ },
+ "poses": {
+  "size": [
+   508,
+   668
+  ],
+  "foot": [
+   254.0,
+   541.2
+  ],
+  "frames": {
+   "desk": 1,
+   "read": 1,
+   "sleep": 1,
+   "yoga": 1,
+   "mug": 1,
+   "wave": 2,
+   "dance": 8
+  }
  }
 }

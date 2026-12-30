@@ -23,25 +23,29 @@
       <span class="brand">divya's apartment</span>
       <span class="chip" id="wx" hidden></span>
       <nav class="tools" aria-label="site">
+        <button class="btn" id="whoBtn">change character</button>
         <button class="btn" id="zoomBtn" aria-pressed="false"><span aria-hidden="true">⤢</span> whole apartment</button>
         <button class="btn" id="sound" aria-pressed="false"><span aria-hidden="true">♪</span> music off</button>
       </nav>
     </header>
 
     <main id="stage">
-      <canvas id="view" tabindex="0" aria-label="divya's apartment. use the arrow keys or WASD to walk, E to open the thing you're standing next to, or use the rooms menu at the bottom to open anything."></canvas>
+      <canvas id="view" tabindex="0" aria-label="divya's apartment. use the arrow keys or WASD to walk, E to open the thing you're standing next to or talk to divya, F to do something there, or use the rooms menu at the bottom to open anything."></canvas>
       <canvas id="grain" width="256" height="256" aria-hidden="true"></canvas>
       <div id="labels"></div>
-      <button id="prompt" hidden></button>
-      <div id="bubble" role="dialog" aria-label="hello from divya">
+      <button id="dtag" tabindex="-1" aria-hidden="true"><b>divya</b> <span></span></button>
+      <div id="prompts"><button id="prompt" hidden></button><button id="act" hidden></button></div>
+      <div id="bubble" role="dialog" aria-label="divya says">
         <p class="b-text" aria-live="polite"></p>
-        <div class="b-row"><button class="b-skip">skip</button><button class="b-next">next ▸</button></div>
+        <div class="b-choices"></div>
+        <div class="b-row"><button class="b-skip">skip</button><button class="b-more" hidden>look closer</button><button class="b-next">next ▸</button></div>
       </div>
     </main>
 
     <nav id="dock" aria-label="rooms">
       <div id="dockRooms"></div>
       <div class="d-me">
+        <button id="tourBtn">take a tour</button>
         <button id="aboutBtn">about me</button>
         <button id="contactBtn">contact me</button>
       </div>
@@ -49,6 +53,12 @@
     <div id="key" role="group" hidden></div>
 
     <p id="hint"></p>
+    <dialog id="picker" aria-labelledby="pickTitle">
+      <h2 id="pickTitle">who’s visiting?</h2>
+      <p>pick a character and come on in.</p>
+      <div class="guests"></div>
+      <button class="btn" id="pickSound" aria-pressed="false"></button>
+    </dialog>
     <div id="tip" hidden></div>
     <div id="toast" role="status" hidden></div>
 
