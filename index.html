@@ -33,12 +33,15 @@
       <canvas id="view" tabindex="0" aria-label="divya's apartment. use the arrow keys or WASD to walk, E to open the thing you're standing next to or talk to divya, F to do something there, or use the rooms menu at the bottom to open anything."></canvas>
       <canvas id="grain" width="256" height="256" aria-hidden="true"></canvas>
       <div id="labels"></div>
+      <span id="mtag" aria-hidden="true"></span>
       <button id="dtag" tabindex="-1" aria-hidden="true"><b>divya</b> <span></span></button>
       <div id="prompts"><button id="prompt" hidden></button><button id="act" hidden></button></div>
       <div id="bubble" role="dialog" aria-label="divya says">
+        <span class="b-count"></span>
         <p class="b-text" aria-live="polite"></p>
         <div class="b-choices"></div>
-        <div class="b-row"><button class="b-skip">skip</button><button class="b-more" hidden>look closer</button><button class="b-next">next ▸</button></div>
+        <button class="b-more" hidden>look closer ✦</button>
+        <div class="b-row"><button class="b-skip">skip</button><button class="b-hop" hidden></button><button class="b-next">next ▸</button></div>
       </div>
     </main>
 
@@ -53,11 +56,29 @@
     <div id="key" role="group" hidden></div>
 
     <p id="hint"></p>
-    <dialog id="picker" aria-labelledby="pickTitle">
-      <h2 id="pickTitle">who’s visiting?</h2>
-      <p>pick a character and come on in.</p>
-      <div class="guests"></div>
-      <button class="btn" id="pickSound" aria-pressed="false"></button>
+    <dialog id="picker" aria-label="come in">
+      <form class="pk-name" method="dialog">
+        <h2>hi! what’s your name?</h2>
+        <p>so divya knows what to call you.</p>
+        <input id="yourName" type="text" maxlength="24" autocomplete="given-name" autocapitalize="words" spellcheck="false" aria-label="your name" placeholder="your name">
+        <button class="btn big" type="submit">next ▸</button>
+      </form>
+      <div class="pk-look" hidden>
+        <h2 id="pickTitle"></h2>
+        <p>make your character, then come on in. <button type="button" id="rename">change name</button></p>
+        <div class="pk-grid">
+          <div class="pk-left">
+            <div class="pk-view"><canvas width="380" height="500" role="img" aria-label="your character"></canvas></div>
+            <div class="pk-turns"><button type="button" class="btn" data-turn="-1" aria-label="turn left">↺</button><button type="button" class="btn" id="surprise">surprise me</button><button type="button" class="btn" data-turn="1" aria-label="turn right">↻</button></div>
+          </div>
+          <div class="pk-right">
+            <div class="pk-tabs" role="tablist" aria-label="parts"></div>
+            <div class="pk-opts"></div>
+          </div>
+        </div>
+        <p id="pickMsg" role="status"></p>
+        <div class="pk-foot"><button type="button" class="btn" id="pickSound" aria-pressed="false"></button><button type="button" class="btn big" id="comeIn">come in ✦</button></div>
+      </div>
     </dialog>
     <div id="tip" hidden></div>
     <div id="toast" role="status" hidden></div>

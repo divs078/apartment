@@ -6,6 +6,7 @@ import * as W from './weather.js';
 import { startMusic } from './music.js';
 import { PANELS, SPOT_ICON, ROOM_MENU, SAME, TOUR } from './panels.js';
 import * as C from './content.js';
+import * as AV from './avatar.js';
 import { ACTIONS, SPOT_ACTION, DAILY } from './actions.js';
 
 const ASSET = 'assets/apartment/';
@@ -99,7 +100,8 @@ function findPath(from, to) {
 // two people live in here: the visitor (me, the one you control) and divya
 const actor = o => ({ X: 3.4, Y: 3.2, dir: 'front', moving: false, anim: 0, path: null, arrive: null, act: null, occ: document.createElement('canvas'), key: '', speed: 2.9, ...o });
 const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
-const me = actor({ role: 'guest', look: C.guests.find(g => g.id === store.get('guest'))?.id || C.guests[0].id });
+const saved = k => { try { return JSON.parse(store.get(k)); } catch { return null; } };
+const me = actor({ role: 'guest', look: AV.tidy(saved('character')), name: store.get('name') || '' });   // name + character stay in the visitor's own browser
 const divya = actor({ role: 'divya', look: store.get('outfit') || 'cozy', speed: 2.6, next: 0 });
 const dist = () => Math.hypot(me.X - divya.X, me.Y - divya.Y);
 const cam = { x: 0, y: 0, k: 1, z: 0 };   // z = zoom relative to the whole-apartment view (0 = not set yet)
@@ -135,15 +137,24 @@ function composeRoom(L) {
   rc.globalCompositeOperation = 'source-over';
 }
 
+// '{name}' in anything divya says: the visitor's name, or nothing if they didn't give one
+const named = line => me.name ? line.replace('{name}', me.name) : line.replace(/,? \{name\}/, '');
+const esc = t => t.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 // how high the top of someone's head is, for labels and speech bubbles
-const headZ = a => ({ desk: 1.5, read: 1.15, yoga: 1.15, sleep: 1.25 }[a.act?.pose] || 1.68);
+const headZ = a => ({ desk: 1.5, read: 1.35, yoga: 1.15, sleep: 1.25 }[a.act?.pose] || 1.68);
 const DANCE = [0, 1, 2, 1, 0, 1, 2, 7, 3, 4, 5, 6];
+let drawn = {};   // the visitor's pictures, made the first time each one is needed
+const guestSprite = name => drawn[name] ||= AV.compose(me.look, name);
+const poseFrame = (a, pose, len, t) => { const n = reduce ? 0 : Math.max(0, Math.floor((t - a.act.t0) * 3.2)); return pose === 'dance' ? DANCE[n % DANCE.length] : n % len; };
 function spriteOf(a, t) {
+  if (a === me) {
+    const walk = a.dir + (a.moving ? 1 + (Math.floor(a.anim) % 6) : 0);
+    return (a.act && guestSprite(a.act.pose + poseFrame(a, a.act.pose, S.poses.frames[a.act.pose], t))) || guestSprite(walk);
+  }
   if (a.act) {
     const fr = poseFrames(a, a.act.pose);
     if (fr) {
-      const n = reduce ? 0 : Math.max(0, Math.floor((t - a.act.t0) * 3.2));
-      return { img: fr[a.act.pose === 'dance' ? DANCE[n % DANCE.length] : n % fr.length], size: S.poses.size, foot: S.poses.foot };
+      return { img: fr[poseFrame(a, a.act.pose, fr.length, t)], size: S.poses.size, foot: S.poses.foot };
     }
   }
   const img = FR[a.role + a.look]?.[a.dir]?.[a.moving ? 1 + (Math.floor(a.anim) % 6) : 0];
@@ -264,7 +275,7 @@ function walkTo(a, X, Y, arrive) {
 /* ---------------- mini actions ---------------- */
 function setAct(a, id, pos) {
   const A = ACTIONS[id], other = a === me ? divya : me;
-  if (A?.one && other.act?.id === id) { endAct(other); if (a === me) toast(C.chat.chair[0]); }
+  if (A?.one && other.act?.id === id) { endAct(other); if (a === me) toast(`divya: “${C.chat.swap[id]}”`); }
   a.act = { id, pose: A?.pose || id, t0: performance.now() / 1000, back: [a.X, a.Y] };
   if (pos) [a.X, a.Y] = pos;
   a.dir = 'front';
@@ -282,7 +293,7 @@ function doAct(id) {   // the visitor's action button
 // once divya and the visitor have both got where they're going, carry on
 function whenThere(then) { job = { then }; }
 function askCoffee() {
-  hush(); tour = null; const A = ACTIONS.coffee; toast(C.chat.makingCoffee); poseFrames(me, 'mug'); poseFrames(divya, 'mug');
+  hush(); tour = null; const A = ACTIONS.coffee; toast(C.chat.makingCoffee); poseFrames(divya, 'mug');
   walkTo(divya, ...A.make); walkTo(me, ...A.guest);
   whenThere(() => brew(() => say({ lines: C.chat.coffee, last: 'thank you!' })));
 }
@@ -303,20 +314,21 @@ function liveHerLife() {
 function say(o) { talk = { i: 0, ...o }; keys.clear(); closeKey(); $('#bubble').classList.add('show'); showLine(); }
 function hush() { clearInterval(showLine.timer); const had = $('#bubble').contains(document.activeElement); talk = null; job = null; divya.next = clock + 7; $('#bubble').classList.remove('show'); if (had) view.focus({ preventScroll: true }); }
 function showLine() {
-  const el = $('#bubble .b-text'), line = talk.lines[talk.i], lastOne = talk.i >= talk.lines.length - 1, pick = lastOne && talk.choices;
+  const el = $('#bubble .b-text'), line = named(talk.lines[talk.i]), lastOne = talk.i >= talk.lines.length - 1, pick = lastOne && talk.choices;
   clearInterval(showLine.timer); talk.typing = !reduce;
   if (reduce) el.textContent = line;
   else { let n = 0; el.textContent = ''; showLine.timer = setInterval(() => { el.textContent = line.slice(0, ++n); if (n >= line.length) { clearInterval(showLine.timer); if (talk) talk.typing = false; } }, 18); }
   const ch = $('#bubble .b-choices'); ch.replaceChildren(...(pick || []).map(([label, fn]) => { const b = document.createElement('button'); b.textContent = label; b.addEventListener('click', fn); return b; }));
   $('#bubble .b-row').hidden = !!pick;
   $('#bubble .b-skip').textContent = talk.stop || 'skip'; $('#bubble .b-skip').style.visibility = talk.stop || !lastOne ? '' : 'hidden';
-  $('#bubble .b-more').hidden = !talk.more;
+  const more = $('#bubble .b-more'); more.hidden = !talk.more; if (talk.more) more.focus({ preventScroll: true });   // the main thing to press
+  $('#bubble .b-count').textContent = talk.count || ''; const hop = $('#bubble .b-hop'); hop.hidden = !talk.hop; hop.textContent = talk.hop?.[0] || '';
   $('#bubble .b-next').textContent = lastOne ? talk.last || 'okay ✦' : 'next ▸';
   if (pick) ch.firstChild.focus({ preventScroll: true });
 }
 function nextLine() {
   if (!talk) return;
-  if (talk.typing) { clearInterval(showLine.timer); talk.typing = false; $('#bubble .b-text').textContent = talk.lines[talk.i]; return; }
+  if (talk.typing) { clearInterval(showLine.timer); talk.typing = false; $('#bubble .b-text').textContent = named(talk.lines[talk.i]); return; }
   if (talk.i < talk.lines.length - 1) { talk.i++; showLine(); return; }
   if (talk.choices) return;
   const done = talk.done; hush(); done?.();
@@ -330,6 +342,7 @@ function leaveTalk() { const f = talk?.onStop; hush(); if (tour) { tour = null; 
 $('#bubble .b-next').addEventListener('click', nextLine);
 $('#bubble .b-skip').addEventListener('click', skipTalk);
 $('#bubble .b-more').addEventListener('click', () => talk?.more?.());
+$('#bubble .b-hop').addEventListener('click', () => { const f = talk?.hop?.[1]; if (f) { hush(); f(); } });
 
 function goTalk() {   // walk over to divya, then talk
   if (talk || tour) return;
@@ -354,17 +367,42 @@ function startTalk() {
 
 /* ---------------- the tour: divya walks you around, room by room ---------------- */
 function startTour() { hush(); endAct(divya); endAct(me); tour = { i: 0 }; tourStop(); }
+const inRoom = st => S.spots.find(s => s.id === st.at)?.room;
+// where to stand to show an object: divya right next to it, the visitor beside her (not in front), both where you can see them
+function standBy(s) {
+  const seen = (X, Y) => [.2, .6, 1.2].every(z => sceneDepth(...proj(X, Y, z)) > depthW(X, Y, z) - .25), all = [];
+  const cx = (s.foot[0] + s.foot[2]) / 2, cy = (s.foot[1] + s.foot[3]) / 2;
+  for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) { if (GRID[j * GX + i]) continue; const X = (i + .5) * CELL, Y = (j + .5) * CELL; if (rectDist(s.foot, X, Y) < 2.4 && roomAt(X, Y) === roomAt(clamp(cx, .1, 99), clamp(cy, .1, 99)) && seen(X, Y)) all.push([X, Y]); }
+  const best = (list, score) => list.reduce((b, p) => { const v = score(p); return v < b[1] ? [p, v] : b; }, [null, 1e9])[0];
+  const her = best(all, ([X, Y]) => Math.abs(rectDist(s.foot, X, Y) - .4) * 3 + Math.hypot(X - cx, Y - cy) * .6 + Math.max(0, X + Y - cx - cy) * .3) || nearestFree(cx, cy);
+  const you = best(all, p => { const d = Math.hypot(p[0] - her[0], p[1] - her[1]), side = Math.abs((p[0] - p[1]) - (her[0] - her[1])); return Math.abs(d - .95) * 2 + Math.max(0, 1.15 - side) * 3 + rectDist(s.foot, ...p) * .3 + (lineFree(her, p) ? 0 : 2); }) || her;
+  return [her, you];
+}
 function tourStop() {
-  const st = C.chat.tour[tour.i];
-  if (!st) { tour = null; endAct(divya); endAct(me); divya.dir = 'front'; say({ lines: C.chat.tourEnd, last: 'thanks, divya!' }); return; }
-  const A = ACTIONS[st.act], talkNow = () => {
-    if (!me.act) faceTo(me, divya.X, divya.Y);
+  const stops = C.chat.tour, st = stops[tour.i];
+  if (!st) { tour = null; endAct(divya); endAct(me); divya.dir = 'front'; say({ lines: C.chat.tourEnd, last: me.name ? 'thanks, divya!' : 'thank you!' }); return; }
+  const A = ACTIONS[st.act], s = S.spots.find(x => x.id === st.at), rest = stops.slice(tour.i + 1), nextRoom = rest.find(x => inRoom(x) !== inRoom(st));
+  tour.spot = null;
+  const go = i => { tour.i = i; tourStop(); };
+  const talkNow = () => {
+    tour.spot = s;
+    if (!me.act) faceTo(me, divya.X, divya.Y); if (!divya.act) divya.dir = 'front';
     if (st.act === 'dance') setAct(me, 'dance');
-    say({ lines: [st.text], last: tour.i < C.chat.tour.length - 1 ? 'next stop ▸' : 'finish ✦', stop: 'end tour', more: () => openPanel(st.open), done: () => { tour.i++; tourStop(); } });
+    say({ lines: [st.text], count: `${tour.i + 1} of ${stops.length}`, last: rest.length ? 'next ▸' : 'finish ✦', stop: 'end tour', more: () => openPanel(st.at),
+      hop: nextRoom && ['skip to the ' + inRoom(nextRoom).replace('creative ', ''), () => go(stops.indexOf(nextRoom))], done: () => go(tour.i + 1) });
   };
-  if (st.act === 'coffee') { walkTo(divya, ...A.make); poseFrames(divya, 'mug'); poseFrames(me, 'mug'); } else goAct(divya, st.act);
-  walkTo(me, ...A.watch);
-  whenThere(st.act === 'coffee' ? () => brew(talkNow) : talkNow);
+  if (st.act && divya.act?.id === st.act) { whenThere(talkNow); return; }   // already there (two things on one desk)
+  if (st.act === 'coffee') { walkTo(divya, ...A.make); poseFrames(divya, 'mug'); walkTo(me, ...A.watch); whenThere(() => brew(talkNow)); return; }
+  const [her, you] = A ? [null, A.watch] : standBy(s);
+  if (A) goAct(divya, st.act); else walkTo(divya, ...her);
+  walkTo(me, ...you); whenThere(talkNow);
+}
+// a warm glow on the thing divya is talking about
+function drawTourGlow(t) {
+  if (!tour?.spot || !talk) return;
+  const [x0, y0, x1, y1] = tour.spot.rect, x = (x0 + x1) / 2, y = (y0 + y1) / 2, r = clamp(Math.max(x1 - x0, y1 - y0) * .62, 60, 260), k = reduce ? .3 : .26 + Math.sin(t * 3) * .1;
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(255,205,120,${k})`); g.addColorStop(.6, `rgba(255,190,100,${k * .5})`); g.addColorStop(1, 'rgba(255,180,90,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
 }
 $('#tourBtn').addEventListener('click', () => { closeKey(); view.focus({ preventScroll: true }); startTour(); });
 
@@ -395,14 +433,15 @@ function musicLabel() {
   const p = $('#pickSound'); p.setAttribute('aria-pressed', !!music); p.textContent = music ? '♪ music on' : '♪ turn the music on (every room has its own)';
 }
 function toggleMusic() {
-  if (music) { music.stop(); music = null; } else { music = startMusic(roomAt(me.X, me.Y)); musicRoom = [roomAt(me.X, me.Y), clock]; }
+  if (music) { music.stop(); music = null; } else { music = startMusic(musicSpot()); musicRoom = [musicSpot(), clock]; }
   musicLabel();
 }
 // the music follows you from room to room (after a moment, so doorways don't flicker between songs)
 let musicRoom = [];
+const musicSpot = () => { const r = roomAt(me.X, me.Y); return me.act?.id === 'keys' || (divya.act?.id === 'keys' && dist() < 2.5) ? 'keys' : r !== 'creative studio' ? r : me.X > 4.6 ? 'instruments' : 'dance'; };   // names in js/music.js
 function followMusic() {
   if (!music) return;
-  const r = roomAt(me.X, me.Y); if (r !== musicRoom[0]) musicRoom = [r, clock];
+  const r = musicSpot(); if (r !== musicRoom[0]) musicRoom = [r, clock];
   if (clock - musicRoom[1] > .6 && music.setRoom(r)) musicLabel();
 }
 function interact(s) {
@@ -460,19 +499,20 @@ $('#panel').addEventListener('keydown', e => {   // keep tab focus inside the pa
 });
 
 /* ---------------- characters, outfits, poses ---------------- */
-const folder = (role, id) => ASSET + (role === 'guest' ? 'guests/' : 'avatar/') + id + '/';
+const folder = id => ASSET + 'avatar/' + id + '/';
 async function loadLook(role, id) {
   const k = role + id; if (FR[k]) return FR[k];
   const A = S.avatar, set = {};
-  await Promise.all(A.dirs.map(async d => { set[d] = await Promise.all([...Array(A.frames)].map((_, f) => loadImg(`${folder(role, id)}${d}${f}.webp`))); }));
+  await Promise.all(A.dirs.map(async d => { set[d] = await Promise.all([...Array(A.frames)].map((_, f) => loadImg(`${folder(id)}${d}${f}.webp`))); }));
   return (FR[k] = set);
 }
 const PO = {};   // action poses, loaded the first time they're needed
 function poseFrames(a, pose) {
+  if (a === me) return null;
   const look = a === divya && pose === 'sleep' ? 'cozy' : a.look;   // she naps in her cozy clothes, whatever she's wearing
   const k = a.role + look + pose; if (k in PO) return PO[k];
   PO[k] = null;
-  Promise.all([...Array(S.poses.frames[pose])].map((_, f) => loadImg(`${folder(a.role, look)}${pose}${f}.webp`))).then(v => PO[k] = v).catch(e => console.warn('pose missing', k, e));
+  Promise.all([...Array(S.poses.frames[pose])].map((_, f) => loadImg(`${folder(look)}${pose}${f}.webp`))).then(v => PO[k] = v).catch(e => console.warn('pose missing', k, e));
   return null;
 }
 async function setOutfit(id) {
@@ -481,19 +521,58 @@ async function setOutfit(id) {
   toast('outfit changed ✦');
 }
 
-/* ---------------- who's visiting? ---------------- */
-const picker = $('#picker'); let onPicked = null;
+/* ---------------- who's visiting? your name, then your character ---------------- */
+const picker = $('#picker'), P_ = s => picker.querySelector(s); let onPicked = null, draft = null, part = 'skin', turn = 0;
+const TURNS = ['front', 'right', 'back', 'left'];
 function openPicker(then) {
-  closeKey(); if (talk || tour) leaveTalk(); keys.clear(); onPicked = then || null;
-  $('#picker .guests').innerHTML = C.guests.map(g => `<button class="guest" data-guest="${g.id}" ${g.id === me.look ? 'aria-current="true"' : ''}><img src="${folder('guest', g.id)}front0.webp" alt=""><span>${g.name}</span></button>`).join('');
-  musicLabel(); picker.showModal(); $('#picker [aria-current]')?.focus();
+  closeKey(); if (talk || tour) leaveTalk(); keys.clear(); onPicked = then || null; draft = { ...me.look, extras: [...me.look.extras] }; turn = 0;
+  const known = !!saved('character'); P_('#yourName').value = me.name;
+  musicLabel(); picker.showModal(); pickStep(known ? 'look' : 'name', then ? 'welcome back' : 'your character');
 }
-$('#picker .guests').addEventListener('click', async e => {
-  const b = e.target.closest('[data-guest]'); if (!b) return;
-  const label = b.querySelector('span'), was = label.textContent; label.textContent = 'coming in…';
-  try { await loadLook('guest', b.dataset.guest); me.look = b.dataset.guest; store.set('guest', me.look); picker.close(); }
-  catch { label.textContent = was; toast('that one didn’t load, try again?'); }
+function pickStep(step, hello = 'nice to meet you') {
+  P_('.pk-name').hidden = step !== 'name'; P_('.pk-look').hidden = step !== 'look';
+  if (step === 'name') { P_('#yourName').focus(); return; }
+  P_('#pickTitle').textContent = hello === 'your character' ? hello : me.name ? `${hello}, ${me.name}!` : `${hello}!`;
+  drawParts(); preview();
+}
+P_('.pk-name').addEventListener('submit', e => { e.preventDefault(); me.name = P_('#yourName').value.trim().slice(0, 24); store.set('name', me.name); pickStep('look'); P_('[role=tab][aria-selected=true]').focus(); });
+P_('#rename').addEventListener('click', () => pickStep('name'));
+function drawParts() {
+  P_('.pk-tabs').innerHTML = Object.entries(AV.PARTS).map(([k, p]) => `<button type="button" role="tab" data-part="${k}" aria-selected="${k === part}" ${k === part ? '' : 'tabindex="-1"'}>${p.label}</button>`).join('');
+  const p = AV.PARTS[part], on = v => p.many ? draft[part].includes(v) : draft[part] === v, sw = p.swatches || AV.CLOTH, now = draft[p.color];
+  const colour = part === 'skin' || (part === 'hair' && draft.hair) || (p.many ? draft.extras.some(x => ['glasses', 'backpack'].includes(x)) : part === 'bottom' ? draft.top !== 'dress' : draft[part]);
+  P_('.pk-opts').innerHTML = (p.options ? `<div class="pk-chips">${p.options.map(([v, n]) => `<button type="button" data-v="${v}" aria-pressed="${on(v)}">${n}</button>`).join('')}</div>` : '')
+    + (part === 'bottom' && draft.top === 'dress' ? '<p class="fine">you’re wearing a dress, so this won’t show.</p>' : '') + (part === 'hair' && draft.hat === 'hijab' ? '<p class="fine">your hijab covers your hair.</p>' : '')
+    + (colour ? `<div class="pk-colors">${sw.map(c => `<button type="button" data-c="${c}" style="--c:${c}" aria-label="colour ${c}" aria-pressed="${c === now}"></button>`).join('')}<label class="pk-any" style="--c:${now}" title="any colour"><input type="color" value="${now}" aria-label="any other colour"></label></div>` : '');
+}
+let previewing = 0;
+async function preview() {
+  const n = ++previewing, L = { ...draft }, box = P_('.pk-view'); box.classList.add('busy');
+  try { await AV.load(L); } catch { if (n === previewing) { box.classList.remove('busy'); P_('#pickMsg').textContent = 'that one didn’t load, try again?'; } return; }
+  if (n !== previewing) return; P_('#pickMsg').textContent = '';
+  const sp = AV.compose(L, TURNS[turn] + '0'), cv = P_('canvas'), g = cv.getContext('2d'); box.classList.remove('busy');
+  g.clearRect(0, 0, cv.width, cv.height); g.drawImage(sp.img, cv.width / 2 - sp.foot[0], cv.height - 32 - sp.foot[1]);
+}
+P_('.pk-tabs').addEventListener('click', e => { const b = e.target.closest('[data-part]'); if (b) { part = b.dataset.part; drawParts(); P_('[aria-selected=true]').focus(); } });
+P_('.pk-tabs').addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const k = Object.keys(AV.PARTS); part = k[(k.indexOf(part) + d + k.length) % k.length]; drawParts(); P_('[aria-selected=true]').focus(); });
+P_('.pk-opts').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const p = AV.PARTS[part], { v, c } = b.dataset;
+  if (c) draft[p.color] = c; else if (p.many) draft.extras = draft.extras.includes(v) ? draft.extras.filter(x => x !== v) : [...draft.extras, v]; else draft[part] = v;
+  drawParts(); P_(c ? `[data-c="${c}"]` : `[data-v="${v}"]`)?.focus(); preview();
 });
+P_('.pk-opts').addEventListener('input', e => { draft[AV.PARTS[part].color] = e.target.value; e.target.parentNode.style.setProperty('--c', e.target.value); preview(); });
+P_('.pk-turns').addEventListener('click', e => { const d = +e.target.closest('button')?.dataset.turn; if (d) { turn = (turn + d + 4) % 4; preview(); } });
+P_('#surprise').addEventListener('click', () => { draft = AV.randomLook(); drawParts(); preview(); });
+P_('#comeIn').addEventListener('click', async e => {
+  const b = e.currentTarget, was = b.textContent; b.textContent = 'coming in…';
+  try { await AV.load(draft); wearLook(draft); store.set('character', JSON.stringify(draft)); picker.close(); } catch { P_('#pickMsg').textContent = 'something didn’t load, try again?'; }
+  b.textContent = was;
+});
+function wearLook(L) {
+  me.look = L; drawn = {}; me.key = '';
+  // make the walking pictures ahead of time, one per moment, so the first steps are smooth
+  const todo = TURNS.flatMap(d => [0, 1, 2, 3, 4, 5, 6].map(k => d + k)); (function next() { if (me.look !== L || !todo.length) return; guestSprite(todo.shift()); setTimeout(next, 25); })();
+}
 picker.addEventListener('close', () => { const f = onPicked; onPicked = null; view.focus({ preventScroll: true }); f?.(); });
 $('#pickSound').addEventListener('click', toggleMusic);
 $('#whoBtn').addEventListener('click', () => openPicker());
@@ -565,20 +644,23 @@ function teleportNear(s) {
 function updateHud() {
   for (const [b, r] of labelEls) { const [sx, sy] = toScreen(...proj(...r.label)); b.style.transform = `translate(${sx}px, ${sy}px) translate(-50%, -50%)`; b.style.visibility = sy < hudBottom() + 14 ? 'hidden' : ''; }
   const free = !panelOpen && !me.path && !talk && !tour && !job && !picker.open;
-  const pr = $('#prompt'), ac_ = $('#act'), action = me.act ? me.act.id : SPOT_ACTION[near?.id];
+  const pr = $('#prompt'), ac_ = $('#act'), action = me.act ? me.act.id : actHere();
   const put = (el, html) => { el.hidden = !html; if (html && el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } };
   put(pr, free && nearDivya ? `<span aria-hidden="true">💬</span> talk to divya <kbd>${touch ? 'tap' : 'E'}</kbd>` : free && near ? `<span aria-hidden="true">${SPOT_ICON[near.id] || '✦'}</span> ${near.name} <kbd>${touch ? 'tap' : 'E'}</kbd>` : '');
-  put(ac_, free && action ? `${me.act ? { dance: 'stop dancing', coffee: 'finish the coffee' }[action] || 'get up' : ACTIONS[action].label} <kbd>${touch ? 'tap' : 'F'}</kbd>` : '');
+  put(ac_, free && action ? `${me.act ? { dance: 'stop dancing', coffee: 'finish the coffee', keys: 'stop playing' }[action] || 'get up' : ACTIONS[action].label} <kbd>${touch ? 'tap' : 'F'}</kbd>` : '');
   const [px, py] = toScreen(...proj(me.X, me.Y, headZ(me))); $('#prompts').style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`;
   const [dx, dy] = toScreen(...proj(divya.X, divya.Y, headZ(divya))), tag = $('#dtag');
   tag.style.transform = `translate(${dx}px, ${dy}px) translate(-50%, -100%)`; tag.style.visibility = talk || (free && nearDivya) || dy < hudBottom() + 14 ? 'hidden' : '';
-  put(tag, `<b>divya</b> ${divya.act ? (divya.act.id === 'wave' ? C.chat.wave : ACTIONS[divya.act.id].doing) : tour ? 'this way!' : ''}`);
+  const says = divya.act?.id === 'wave' ? C.chat.wave : tour && !divya.act ? 'this way!' : '';
+  put(tag, `<b>divya${says ? ':' : ''}</b>${says ? ` “${says}”` : divya.act ? ` · ${ACTIONS[divya.act.id].doing}` : ''}`);
+  const mine = $('#mtag'); put(mine, me.name ? esc(me.name) : ''); mine.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`; mine.style.visibility = picker.open || !pr.hidden || !ac_.hidden || py < hudBottom() + 14 ? 'hidden' : '';
   const bu = $('#bubble');
   if (talk) { const w = bu.offsetWidth / 2 + 8; bu.style.transform = `translate(${clamp(dx, w, CW - w)}px, ${clamp(dy - 12, bu.offsetHeight + hudBottom() + 8, Math.max(CH - 40, bu.offsetHeight + hudBottom() + 8))}px) translate(-50%, -100%)`; }
   showRoom(roomAt(me.X, me.Y));
 }
 const useNear = () => { if (nearDivya) startTalk(); else if (near) interact(near); };
-const useAct = () => { const id = me.act?.id || SPOT_ACTION[near?.id]; if (id) doAct(id); };
+const actHere = () => SPOT_ACTION[near?.id] || Object.keys(ACTIONS).find(k => Math.hypot(ACTIONS[k].guest[0] - me.X, ACTIONS[k].guest[1] - me.Y) < 1.05);
+const useAct = () => { const id = me.act?.id || actHere(); if (id) doAct(id); };
 $('#prompt').addEventListener('click', useNear); $('#act').addEventListener('click', useAct);
 $('#dtag').addEventListener('click', goTalk);
 
@@ -708,6 +790,7 @@ function frame(now) {
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   W.drawSky(ctx, S.windows, t, u);
   ctx.drawImage(roomC, 0, 0);
+  drawTourGlow(t);
   for (const a of [me, divya].sort((a, b) => depthW(b.X, b.Y, 0) - depthW(a.X, a.Y, 0))) drawPerson(a, t);
   drawSteam(t); drawGlow(t); drawMotes(t);
   updateHud();
@@ -731,7 +814,8 @@ function refreshWx() { W.update(); const l = W.label(), c = $('#wx'); c.hidden =
     });
     [IMG.day, IMG.night] = await Promise.all(['room-day.webp', 'room-night.webp'].map(async f => loadImg(URL.createObjectURL(await retry(async () => (await fresh(ASSET + f)).blob()))))); bar.style.width = '65%';
     if (!S.avatar.outfits.includes(divya.look)) divya.look = S.avatar.outfits[0];
-    await Promise.all([depthP, loadLook('divya', divya.look), loadLook('guest', me.look)]); bar.style.width = '100%';
+    await Promise.all([depthP, loadLook('divya', divya.look)]);
+    AV.load(me.look).then(() => { if (!picker.open) wearLook(me.look); }).catch(e => console.warn('character didn’t load', e)); bar.style.width = '100%';
   } catch (err) { $('#loading p').textContent = 'hmm, the door is stuck. try refreshing?'; console.error(err); return; }
   roomC.width = S.size[0]; roomC.height = S.size[1];
   for (const c of [avC, me.occ, divya.occ]) [0, 1].forEach(i => c[i ? 'height' : 'width'] = Math.max(S.avatar.size[i], S.poses.size[i]));
@@ -758,6 +842,6 @@ function refreshWx() { W.update(); const l = W.label(), c = $('#wx'); c.hidden =
   musicLabel(); if (!picker.open) view.focus({ preventScroll: true });
   requestAnimationFrame(frame);
   // warm the other outfits in the background
-  setTimeout(() => { for (const a of [divya, me]) Object.keys(S.poses.frames).forEach(p => poseFrames(a, p)); S.avatar.outfits.forEach(o => loadLook('divya', o)); }, 4000);
+  setTimeout(() => { Object.keys(S.poses.frames).forEach(p => poseFrames(divya, p)); S.avatar.outfits.forEach(o => loadLook('divya', o)); }, 4000);
   window.__apt = { me, divya, goAct, setAct, endAct, blocked, get talk() { return talk; }, get tour() { return tour; }, get music() { return music; }, cam, S, openPanel, closePanel, goRoom };
 })();

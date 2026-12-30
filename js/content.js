@@ -17,46 +17,49 @@ export const about = [
   "on the side, i'm always picking up new hobbies. outside of my day job i work in wedding planning and fashion tech. i recently signed up for a half marathon, and i love yoga, dance and learning new instruments.",
 ];
 
-/* ---------- what i say the first time you talk to me ---------- */
+/* ---------- what i say the first time you talk to me. {name} = what the visitor told us (it's left out if they didn't) ---------- */
 export const intro = [
-  "oh, hi! didn't see you there!",
+  "oh, hi, {name}! didn't see you there!",
   "i'm divya — currently navigating life in new york, building things in tech, and trying to figure out what i want to do with the rest of my life.",
   'i work in AI and product, love exploring new places, and have a habit of picking up approximately seventeen hobbies at once.',
   "when i'm not working, you'll probably find me running, at corepower, taking a dance class, planning my next trip, or convincing myself i'll finally get good at guitar.",
   'anyway, welcome to my little apartment!',
 ];
 
-/* ---------- the visitors you can come in as (rendered in blender) ---------- */
-export const guests = [
-  { id: 'tourist', name: 'the tourist' },
-  { id: 'student', name: 'the student' },
-  { id: 'artist', name: 'the artist' },
-  { id: 'runner', name: 'the runner' },
-  { id: 'barista', name: 'the barista' },
-  { id: 'neighbor', name: 'the neighbor' },
-];
-
 /* ---------- the rest of what i say ---------- */
 export const chat = {
   wave: 'come say hi!',
-  again: ['hi again! make yourself at home.'],
+  again: ['hi again, {name}! make yourself at home.'],
   askTour: 'oh, do you want a tour?',
   yesTour: 'yes, show me around!', noTour: 'i’ll look around myself', askCoffee: 'could i get a coffee?',
   no: ['of course! open anything that catches your eye, and come find me if you want a coffee ✦'],
   makingCoffee: 'one second, making your coffee…',
-  coffee: ['here you go, one blackberry latte!'],
-  chair: ['oh, take my chair!'],
-  // the tour, in order. act: what i do there (see js/actions.js). open: what "look closer" shows
+  coffee: ['here you go, {name}! one blackberry latte.'],
+  swap: { desk: 'oh, take my chair!', read: 'the bean bag’s all yours!', keys: 'your turn on the keys!' },
+  // the tour, in order: every object in the apartment. at: the object ("look closer" opens it). act: what i do there (see js/actions.js)
   tour: [
-    { act: 'desk', open: 'laptop', text: 'this is my desk. i’m at microsoft, where i do a lot of agent building and security work. my product projects are on the second monitor.' },
-    { act: 'coffee', open: 'coffee', text: 'the coffee bar! i worked as a barista in college, and these days i mostly make coffee for friends. here, have a blackberry latte.' },
-    { act: 'map', open: 'map', text: 'everywhere i’ve been is coloured in. i spent two months backpacking solo in southeast asia.' },
-    { act: 'read', open: 'cork', text: 'this is the nook. the corkboard has my tech and society work, and the cushions are for reading.' },
-    { act: 'closet', open: 'rack', text: 'my closet! ever since moving to new york i’ve been getting more and more into fashion tech. you can pick my outfit here, too.' },
-    { act: 'dance', open: 'dance', text: 'the studio! i grew up on kathak and trained for 15 years. now i take classes all around new york. dance with me!' },
-    { act: 'sleep', open: 'bed', text: 'and this is my bedroom, where i think about everything right before i fall asleep.' },
+    { at: 'photo', text: 'that’s me! i moved to new york after college, and i’m figuring out post-grad life while building in tech.' },
+    { at: 'laptop', act: 'desk', text: 'this is my desk. i’m at microsoft, where i do a lot of agent building and security work. every job + internship is on the laptop.' },
+    { at: 'product', act: 'desk', text: 'the second monitor is my product work, like wear whatever, which finds your style in what you already save.' },
+    { at: 'win_office', text: 'every window in here shows new york’s real weather right now. my favorite spots in the city are here too.' },
+    { at: 'letters', text: 'the letter tray! if you ever want to reach me, this is how.' },
+    { at: 'gt', text: 'my georgia tech pennant. i graduated in december 2025, was president of product @ gt, and directed a 1,000+ person hackathon.' },
+    { at: 'coffee', act: 'coffee', text: 'the coffee bar! i worked as a barista in college, and these days i mostly make coffee for friends. here, have a blackberry latte.' },
+    { at: 'map', text: 'everywhere i’ve been is coloured in. i spent two months backpacking solo in southeast asia.' },
+    { at: 'finance', text: 'the finance cabinet: my fintech projects, some venture capital, and teaching financial literacy.' },
+    { at: 'wedding', text: 'the wedding planning table! i work with big and small wedding planning companies, both day-of and longer term.' },
+    { at: 'cork', text: 'this is the nook. the corkboard has my tech and society work: AI policy, hackathons, and projects like data twin.' },
+    { at: 'books', act: 'read', text: 'my reading corner! what i’m reading goes on the bookshelf, and the bean bag is the best seat in the apartment.' },
+    { at: 'rack', text: 'my closet! ever since moving to new york i’ve been getting more and more into fashion. you can pick my outfit here, too.' },
+    { at: 'sewing', text: 'the sewing table is where my fashion tech lives. i worked at new york fashion week in 2025.' },
+    { at: 'running', text: 'my running shoes. i could never run more than a mile, and now i’m signed up for a half marathon on march 7.' },
+    { at: 'music', act: 'keys', text: 'i’ve played piano, violin and guitar, and i still pick them back up sometimes. there are videos!' },
+    { at: 'yoga', act: 'yoga', text: 'i practice yoga regularly, mostly at corepower. my 2027 goal is a handstand.' },
+    { at: 'climb', text: 'the climbing wall! i got into climbing in college, and i love hiking too. next goal: everest base camp.' },
+    { at: 'dance', act: 'dance', text: 'and the dance studio! i grew up on kathak and trained for 15 years. now i take classes all around new york. dance with me!' },
+    { at: 'bed', act: 'sleep', text: 'last one: my bedroom, where i think about everything right before i fall asleep.' },
   ],
-  tourEnd: ['that’s the whole place! stay as long as you like, and come find me if you want a coffee ✦'],
+  tourEnd: ['that’s the whole place, {name}! stay as long as you like, and come find me if you want a coffee ✦'],
 };
 
 /* ---------- contact (the letter tray) ---------- */
