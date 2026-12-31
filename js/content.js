@@ -31,11 +31,13 @@ export const chat = {
   wave: 'come say hi!',
   again: ['hi again, {name}! make yourself at home.'],
   askTour: 'oh, do you want a tour?',
-  yesTour: 'yes, show me around!', noTour: 'i’ll look around myself', askCoffee: 'could i get a coffee?',
+  quickTour: 'the quick tour (5 stops)', fullTour: 'the whole place (20 stops)', whichTour: ['do you want the quick tour, or the whole place?'], noTour: 'i’ll look around myself', askCoffee: 'could i get a coffee?',
   no: ['of course! open anything that catches your eye, and come find me if you want a coffee ✦'],
   makingCoffee: 'one second, making your coffee…',
   coffee: ['here you go, {name}! one blackberry latte.'],
   swap: { desk: 'oh, take my chair!', read: 'the bean bag’s all yours!', keys: 'your turn on the keys!' },
+  quick: ['laptop', 'product', 'cork', 'sewing', 'letters'],   // the quick tour: which of the stops below, in this order
+  quickEnd: ['that’s the quick version, {name}! the rest of the apartment is yours to explore, and there’s a dachshund to pet ✦'],
   // the tour, in order: every object in the apartment. at: the object ("look closer" opens it). act: what i do there (see js/actions.js)
   tour: [
     { at: 'photo', text: 'that’s me! i moved to new york after college, and i’m figuring out post-grad life while building in tech.' },
@@ -90,7 +92,16 @@ export const work = [
 ];
 
 // wear whatever shows up in two places: the second monitor (product) and the sewing table (fashion tech)
-const wearWhatever = { title: 'Wear Whatever', date: 'dec 2026', repo: 'https://github.com/divs078/wear-whatever', demo: 'https://divs078.github.io/wear-whatever/' };
+const wearWhatever = { title: 'Wear Whatever', date: 'dec 2026', repo: 'https://github.com/divs078/wear-whatever', demo: 'https://divs078.github.io/wear-whatever/',
+  // the longer version ("read the story"): each part is a heading, some text, and maybe a picture
+  story: [
+    { h: 'the problem', text: 'I buy too many clothes, and not always intentionally. It’s easy to save hundreds of outfits without noticing what they have in common, so I wanted something that shows me what I already like before I buy more.' },
+    { h: 'how it works', text: 'You save outfits you’d wear, and it sums up your style in three words.', img: 'images/wear-whatever/save.webp', alt: 'a board of illustrated outfits with three saved' },
+    { h: 'the biggest change: no verdicts', text: 'An early version was called “Is this me?” and could answer “Not really you”. I didn’t want an app telling people what they should wear, so I changed the name and the answers. Now the furthest it goes is “Something new for you”, with the reasons why.', img: 'images/wear-whatever/compare.webp', alt: 'a pink floral dress described as something new for you, with reasons' },
+    { h: 'letting you disagree', text: 'Every word links back to the outfits behind it. If one isn’t you, take it out, and the colors, suggestions and comparisons all update.', img: 'images/wear-whatever/correct.webp', alt: 'each style word with the outfits behind it and a not me button' },
+    { h: 'two more choices', text: 'No closet photos: your style comes from outfits you’ve saved, not from photographing everything you own. And secondhand first: suggestions open searches on eBay, Depop and Vinted.' },
+    { h: 'what’s still open', text: 'The live demo uses 24 illustrated outfits. The full version uses AI to read real boards, and I haven’t measured how well it does that with users yet.' },
+  ] };
 
 /* ---------- product (the second monitor on the desk) ----------
    projects: { title: '...', date: '...', text: 'what it is + what i did', repo: 'https://github.com/…', demo: 'https://…' }
@@ -286,9 +297,29 @@ export const policy = {
 
 // what i'm reading (the bookshelf)
 export const reading = {
-  now: [],         // { title: '...', author: '...', note: 'why i picked it up' }
-  finished: [],    // { title: '...', author: '...', note: 'one-line review', stars: 4 }
+  now: [           // { title: '...', author: '...', note: 'why i picked it up' }
+    { title: 'Heated Rivalry', author: 'Rachel Reid' },
+    { title: 'The Hiroshima Men', author: 'Iain MacGregor' },
+  ],
+  finished: [      // { title: '...', author: '...', note: 'one-line review', stars: 4 }
+    { title: 'Convenience Store Woman', author: 'Sayaka Murata' },
+    { title: 'Kitchen Confidential', author: 'Anthony Bourdain' },
+    { title: 'Homegoing', author: 'Yaa Gyasi' },
+    { title: 'When Breath Becomes Air', author: 'Paul Kalanithi' },
+    { title: 'Pachinko', author: 'Min Jin Lee' },
+  ],
   wishlist: [],
+  // the tech policy reading list: books, then articles (url makes a link)
+  policy: [
+    { title: 'Recoding America', author: 'Jennifer Pahlka', note: 'why government struggles with technology, and how it could do better.' },
+    { title: 'AI Snake Oil', author: 'Arvind Narayanan + Sayash Kapoor', note: 'what AI can do, what it can’t, and how to tell the difference.' },
+    { title: 'Unmasking AI', author: 'Joy Buolamwini', note: 'bias in facial analysis, and who gets a say in the algorithms that affect them.' },
+  ],
+  articles: [
+    { title: 'AI as Normal Technology', author: 'Arvind Narayanan + Sayash Kapoor · 2025', note: 'the case for treating AI like electricity or the internet, not a superintelligence.', url: 'https://knightcolumbia.org/content/ai-as-normal-technology' },
+    { title: 'We Looked at 78 Election Deepfakes', author: 'Sayash Kapoor + Arvind Narayanan · 2024', note: 'why political misinformation isn’t mainly an AI problem.', url: 'https://knightcolumbia.org/blog/we-looked-at-78-election-deepfakes-political-misinformation-is-not-an-ai-problem' },
+    { title: 'Machine Bias', author: 'ProPublica · 2016', note: 'an investigation into the risk scores used in criminal sentencing.', url: 'https://www.propublica.org/article/machine-bias-risk-assessments-in-criminal-sentencing' },
+  ],
 };
 
 /* ---------- before i fall asleep (the bed): things i think about at night, little blog posts ----------

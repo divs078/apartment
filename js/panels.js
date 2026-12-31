@@ -13,6 +13,19 @@ const meta = x => [x.org, x.date].filter(Boolean).join(' · ');
 const links = p => [['github', p.repo], ['try the demo', p.demo], [p.site?.replace(/^https?:\/\/(www\.)?|\/$/g, ''), p.site]].filter(l => l[1]).map(([t, u]) => `<a class="plink" href="${esc(u)}" target="_blank" rel="noopener">${t} →</a>`).join('');
 const h = t => `<h3>${esc(t)}</h3>`;
 
+// a project card, with its longer story one click away
+const project_ = p => card(p.title, p.date, p.text, (p.story ? `<button class="plink storybtn" data-story="${esc(p.title)}">read the story →</button>` : '') + links(p));
+const storyPage = p => `<button class="back" data-back>‹ back</button><h3 class="post-title" tabindex="-1">${esc(p.title)}</h3><p class="fine">${esc(p.date)}</p>`
+  + p.story.map(x => h(x.h) + `<p>${esc(x.text)}</p>` + (x.img ? `<img class="pic" src="${esc(x.img)}" alt="${esc(x.alt)}" loading="lazy">` : '')).join('') + `<p>${links(p)}</p>`;
+function mountStories(root, projects) {
+  const body = root.querySelector('.p-body'), home = body.innerHTML;
+  const wire = () => body.querySelectorAll('[data-story]').forEach(b => b.addEventListener('click', () => {
+    const from = body.scrollTop, name = b.dataset.story; body.innerHTML = storyPage(projects.find(p => p.title === name)); body.scrollTop = 0; body.querySelector('.post-title').focus();
+    body.querySelector('[data-back]').addEventListener('click', () => { body.innerHTML = home; wire(); body.scrollTop = from; body.querySelector('[data-story]').focus({ preventScroll: true }); });
+  }));
+  wire();
+}
+
 function work() {
   const typeLabel = { fulltime: 'full-time', internship: 'internship', research: 'research', leadership: 'leadership', role: 'role' };
   return `<ol class="timeline">${C.work.map(w => `<li class="${w.end ? '' : 'now'}">
@@ -100,9 +113,9 @@ const danceVideo = v => { const id = ytId(v.url); return card(v.title, v.style, 
 
 const reading = () => {
   const R = C.reading, any = R.now.length + R.finished.length + R.wishlist.length;
-  const book = b => card(b.title, b.author || '', b.note || '', b.stars ? `<span class="stars">${'★'.repeat(b.stars)}${'☆'.repeat(5 - b.stars)}</span>` : '');
+  const book = b => card(b.title, b.author || '', b.note || '', (b.stars ? `<span class="stars">${'★'.repeat(b.stars)}${'☆'.repeat(5 - b.stars)}</span>` : '') + (b.url ? `<a class="plink" href="${esc(b.url)}" target="_blank" rel="noopener">read →</a>` : ''));
   return (R.now.length ? h('reading now') + list(R.now, book) : '') + (R.finished.length ? h('finished') + list(R.finished, book) : '')
-    + (R.wishlist.length ? h('up next') + list(R.wishlist, book) : '') + (any ? '' : ph('what i’m reading now, what i finished, and what’s next on the pile.'));
+    + (R.wishlist.length ? h('up next') + list(R.wishlist, book) : '') + (R.policy.length ? h('tech policy: books') + list(R.policy, book) : '') + (R.articles.length ? h('tech policy: articles') + list(R.articles, book) : '') + (any ? '' : ph('what i’m reading now, what i finished, and what’s next on the pile.'));
 };
 
 const thoughts = () => C.thoughts.length
@@ -127,8 +140,8 @@ function nycPanel(ctx) {
 export const PANELS = {
   photo: { icon: '🖼️', title: "hi, i'm divya", body: () => C.about.map(l => `<p>${esc(l)}</p>`).join('') },
   laptop: { icon: '💻', title: "the work i've done", body: work },
-  product: { icon: '🗂️', title: 'product', body: () => (C.product.projects.length ? h('projects') + list(C.product.projects, p => card(p.title, p.date, p.text, links(p))) : ph(C.product.placeholder))
-    + (C.product.leadership.length ? h('leadership') + list(C.product.leadership, p => card(p.title, meta(p), p.text)) : '') },
+  product: { icon: '🗂️', title: 'product', body: () => (C.product.projects.length ? h('projects') + list(C.product.projects, project_) : ph(C.product.placeholder))
+    + (C.product.leadership.length ? h('leadership') + list(C.product.leadership, p => card(p.title, meta(p), p.text)) : ''), mount: root => mountStories(root, C.product.projects) },
   letters: { icon: '✉️', title: 'say hi', body: () => `<p class="lead">the best way to reach me:</p><div class="links">${C.contact.map(l => !l.href ? `<div class="soon"><span>${esc(l.icon)}</span>${esc(l.text)}<i>coming soon</i></div>` : `<a href="${esc(l.href)}" target="_blank" rel="noopener"><span>${esc(l.icon)}</span>${esc(l.text)}</a>`).join('')}</div>` },
   gt: { icon: '🐝', title: 'georgia tech', body: () => { const G = C.georgiaTech; return `<p class="lead">${esc(G.title)} · ${esc(G.date)}</p>`
     + G.sections.map(x => h(x.name) + `<ul class="plain points">${x.points.map(([b, t]) => `<li><b>${esc(b)}</b>${t ? `: ${esc(t)}` : ''}</li>`).join('')}</ul>`).join('') + `<p class="fine">${esc(G.more)}</p>`; } },
@@ -150,8 +163,8 @@ export const PANELS = {
   bed: { icon: '🌙', title: 'before i fall asleep', body: thoughts },
   rack: { icon: '👗', title: 'pick my outfit', body: ctx => outfitPicker(ctx) + (C.fashion.outfits.length ? h('outfit ideas') + list(C.fashion.outfits, o => card(o.title, '', o.note)) : ''), mount: (el, ctx) => { el.querySelectorAll('[data-outfit]').forEach(b => b.addEventListener('click', () => { ctx.setOutfit(b.dataset.outfit); el.querySelectorAll('[data-outfit]').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); }); })); } },
   sewing: { icon: '🧵', title: 'fashion tech', body: () => `<p>${esc(C.fashion.about)}</p>` + list(C.fashion.moments, m => card(m.title, m.date)) + h('what i’m curious about') + chips(C.fashion.interests)
-    + (C.fashion.projects.length ? h('projects') + list(C.fashion.projects, p => card(p.title, p.date, p.text, links(p))) : ph('fashion tech projects + experiments.'))
-    + (C.fashion.designs.length ? h('designs') + list(C.fashion.designs, d => card(d.title, '', d.note, d.image ? `<img class="pic" src="${esc(d.image)}" alt="${esc(d.title)}">` : '')) : '') },
+    + (C.fashion.projects.length ? h('projects') + list(C.fashion.projects, project_) : ph('fashion tech projects + experiments.'))
+    + (C.fashion.designs.length ? h('designs') + list(C.fashion.designs, d => card(d.title, '', d.note, d.image ? `<img class="pic" src="${esc(d.image)}" alt="${esc(d.title)}">` : '')) : ''), mount: root => mountStories(root, C.fashion.projects) },
   win_office: { icon: '🌆', title: 'new york, right now', body: nycPanel },
   win_studio: { icon: '🌆', title: 'new york, right now', body: nycPanel },
   win_nook: { icon: '🌆', title: 'new york, right now', body: nycPanel },

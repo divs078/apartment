@@ -285,3 +285,4 @@ button.trip:hover { border-color: var(--terra); } div.trip { cursor: default; }
   #panel { width: 100%; max-height: 88vh; border-radius: 22px 22px 0 0; }
   #hint { font-size: 12.5px; }
 }
+.storybtn { font: inherit; font-weight: 600; background: none; border: 0; padding: 0; cursor: pointer; color: var(--plum, #7a4e6b); text-decoration: underline; }

@@ -369,11 +369,11 @@ function startTalk() {
   if (!divya.act) divya.dir = 'front';
   const met = store.get('seenIntro') && !q.has('intro'); store.set('seenIntro', '1');
   const c = C.chat;
-  say({ lines: [...(met ? c.again : C.intro), c.askTour], choices: [[c.yesTour, startTour], [c.askCoffee, askCoffee], [c.noTour, () => say({ lines: c.no })]] });
+  say({ lines: [...(met ? c.again : C.intro), c.askTour], choices: [[c.quickTour, () => startTour(true)], [c.fullTour, () => startTour()], [c.askCoffee, askCoffee], [c.noTour, () => say({ lines: c.no })]] });
 }
 
 /* ---------------- the tour: divya walks you around, room by room ---------------- */
-function startTour() { hush(); endAct(divya); endAct(me); tour = { i: 0 }; tourStop(); }
+function startTour(quick) { hush(); endAct(divya); endAct(me); tour = { i: 0, quick, stops: quick ? C.chat.quick.map(id => C.chat.tour.find(s => s.at === id)) : C.chat.tour }; tourStop(); }
 const inRoom = st => S.spots.find(s => s.id === st.at)?.room;
 // where to stand to show an object: divya right next to it, the visitor beside her (not in front), both where you can see them
 function standBy(s) {
@@ -386,8 +386,8 @@ function standBy(s) {
   return [her, you];
 }
 function tourStop() {
-  const stops = C.chat.tour, st = stops[tour.i];
-  if (!st) { tour = null; endAct(divya); endAct(me); divya.dir = 'front'; say({ lines: C.chat.tourEnd, last: me.name ? 'thanks, divya!' : 'thank you!' }); return; }
+  const stops = tour.stops, st = stops[tour.i];
+  if (!st) { const lines = tour.quick ? C.chat.quickEnd : C.chat.tourEnd; tour = null; endAct(divya); endAct(me); divya.dir = 'front'; say({ lines, last: me.name ? 'thanks, divya!' : 'thank you!' }); return; }
   const A = ACTIONS[st.act], s = S.spots.find(x => x.id === st.at), rest = stops.slice(tour.i + 1), nextRoom = rest.find(x => inRoom(x) !== inRoom(st));
   tour.spot = null;
   const go = i => { tour.i = i; tourStop(); };
@@ -411,7 +411,8 @@ function drawTourGlow(t) {
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; const g = ctx.createRadialGradient(x, y, 0, x, y, r);
   g.addColorStop(0, `rgba(255,205,120,${k})`); g.addColorStop(.6, `rgba(255,190,100,${k * .5})`); g.addColorStop(1, 'rgba(255,180,90,0)'); ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.restore();
 }
-$('#tourBtn').addEventListener('click', () => { closeKey(); view.focus({ preventScroll: true }); startTour(); });
+$('#tourBtn').addEventListener('click', () => { closeKey(); view.focus({ preventScroll: true }); if (talk || tour) leaveTalk();
+  me.path = null; me.arrive = null; endAct(me); const c = C.chat; say({ lines: c.whichTour, choices: [[c.quickTour, () => startTour(true)], [c.fullTour, () => startTour()]] }); });
 
 const rectDist = (r, X, Y) => Math.hypot(Math.max(r[0] - X, 0, X - r[2]), Math.max(r[1] - Y, 0, Y - r[3]));
 function walkToSpot(s) {
