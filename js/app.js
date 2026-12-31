@@ -4,7 +4,7 @@
    visitor and divya around it, and lets them talk and do things together (js/actions.js). All words live in content.js. */
 import * as W from './weather.js';
 import { startMusic } from './music.js';
-import { PANELS, SPOT_ICON, ROOM_MENU, SAME, TOUR } from './panels.js';
+import { PANELS, SPOT_ICON, ROOM_MENU, SAME, TOUR, EMPTY } from './panels.js';
 import * as C from './content.js';
 import * as AV from './avatar.js';
 import { ACTIONS, SPOT_ACTION, DAILY } from './actions.js';
@@ -395,7 +395,7 @@ function tourStop() {
     tour.spot = s;
     if (!me.act) faceTo(me, divya.X, divya.Y); if (!divya.act) divya.dir = 'front';
     if (st.act === 'dance') setAct(me, 'dance');
-    say({ lines: [st.text], count: `${tour.i + 1} of ${stops.length}`, last: rest.length ? 'next ▸' : 'finish ✦', stop: 'end tour', more: () => openPanel(st.at),
+    say({ lines: [st.text], count: `${tour.i + 1} of ${stops.length}`, last: rest.length ? 'next ▸' : 'finish ✦', stop: 'end tour', more: !EMPTY.has(st.at) && (() => openPanel(st.at)),
       hop: nextRoom && ['skip to the ' + inRoom(nextRoom).replace('creative ', ''), () => go(stops.indexOf(nextRoom))], done: () => go(tour.i + 1) });
   };
   if (st.act && divya.act?.id === st.act) { whenThere(talkNow); return; }   // already there (two things on one desk)
@@ -482,11 +482,11 @@ function visit(id) {
   const s = S.spots.find(x => x.id === id); if (!s) return;
   endAct(me); me.path = null; me.arrive = null; teleportNear(s); openPanel(id);
 }
-const tourStep = (id, d) => { const i = TOUR.findIndex(t => t[0] === (SAME[id] || id)); return TOUR[(i + d + TOUR.length) % TOUR.length]; };
+const tourStep = (id, d) => { const i = TOUR.findIndex(t => t[0] === (EMPTY.has(id) ? 'letters' : SAME[id] || id)); return TOUR[(i + d + TOUR.length) % TOUR.length]; };
 function tourButtons(el, id) {
   const [, prev] = tourStep(id, -1), [cur] = tourStep(id, 0), [, next] = tourStep(id, 1);
   el.querySelector('.p-prev').textContent = '‹ ' + prev; el.querySelector('.p-next').textContent = next + ' ›';
-  el.querySelector('.p-count').textContent = `${TOUR.findIndex(t => t[0] === cur) + 1} / ${TOUR.length}`;
+  el.querySelector('.p-count').textContent = EMPTY.has(id) ? '' : `${TOUR.findIndex(t => t[0] === cur) + 1} / ${TOUR.length}`;
 }
 for (const [sel, d] of [['.p-prev', -1], ['.p-next', 1]]) $('#panel ' + sel).addEventListener('click', e => { visit(tourStep(panelOpen, d)[0]); e.currentTarget?.focus(); });
 $('#aboutBtn').addEventListener('click', () => openPanel('photo')); $('#contactBtn').addEventListener('click', () => openPanel('letters'));

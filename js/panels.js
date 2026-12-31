@@ -5,12 +5,12 @@ import { outlines, project } from './map.js';
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const ym = s => { if (!s) return 'now'; const [y, m] = s.split('-'); return `${MONTHS[+m - 1]} ${y}`; };
-const ph = text => `<div class="ph"><span>✎ placeholder</span>${esc(text)}</div>`;
+const ph = text => `<div class="ph"><span>coming soon</span>${esc(text)}</div>`;
 const list = (items, f) => items.length ? `<ul class="cards">${items.map(f).join('')}</ul>` : '';
 const card = (title, meta = '', text = '', extra = '') => `<li class="card"><div class="card-h"><b>${esc(title)}</b>${meta ? `<i>${esc(meta)}</i>` : ''}</div>${text ? `<p>${esc(text)}</p>` : ''}${extra}</li>`;
 const chips = arr => `<div class="chips">${arr.map(t => `<span>${esc(t)}</span>`).join('')}</div>`;
 const meta = x => [x.org, x.date].filter(Boolean).join(' · ');
-const links = p => [['github', p.repo], ['try the demo', p.demo]].filter(l => l[1]).map(([t, u]) => `<a class="plink" href="${esc(u)}" target="_blank" rel="noopener">${t} →</a>`).join('');
+const links = p => [['github', p.repo], ['try the demo', p.demo], [p.site?.replace(/^https?:\/\/(www\.)?|\/$/g, ''), p.site]].filter(l => l[1]).map(([t, u]) => `<a class="plink" href="${esc(u)}" target="_blank" rel="noopener">${t} →</a>`).join('');
 const h = t => `<h3>${esc(t)}</h3>`;
 
 function work() {
@@ -36,7 +36,7 @@ function travelMap() {
   <p class="legend"><span class="dot red"></span> been there <span class="dot amber"></span> coming up <span class="dot plum"></span> home</p>`;
 }
 const tripMeta = t => [t.status === 'upcoming' ? 'coming up' : '', t.dates].filter(Boolean).join(' · ');
-const tripList = trips => `<div class="trips">${trips.map(t => `<button class="trip" data-trip="${C.trips.indexOf(t)}"><b>${esc(t.title)}${t.where ? `<small>${esc(t.where.join(' · '))}</small>` : ''}</b><i>${esc(tripMeta(t))}</i><span aria-hidden="true">→</span></button>`).join('')}</div>`;
+const tripList = trips => `<div class="trips">${trips.map(t => !t.post ? `<div class="trip"><b>${esc(t.title)}${t.where ? `<small>${esc(t.where.join(' · '))}</small>` : ''}</b><i>${esc(tripMeta(t))}</i></div>` : `<button class="trip" data-trip="${C.trips.indexOf(t)}"><b>${esc(t.title)}${t.where ? `<small>${esc(t.where.join(' · '))}</small>` : ''}</b><i>${esc(tripMeta(t))}</i><span aria-hidden="true">→</span></button>`).join('')}</div>`;
 function travel() {
   return travelMap() + h('trip stories') + tripList(C.trips);
 }
@@ -144,7 +144,7 @@ export const PANELS = {
   yoga: { icon: '🧘‍♀️', title: 'yoga + a little breathing', body: () => `<p class="lead">${esc(C.yoga.status)}</p>` + h('2027 goal') + list([C.yoga.goal], g => card(`🤸‍♀️ ${g}`)) + h('retreats') + list(C.yoga.retreats, r => card(r.name, r.soon ? 'someday' : r.where)) + h('take a breath') + breathing() + (C.yoga.flows.length ? h('flows') + list(C.yoga.flows, f => card(f.name, '', (f.steps || []).join(' → '))) : ''), mount: mountBreathing },
   running: { icon: '👟', title: 'running', body: () => `<p class="lead">${esc(C.running.status)}</p>` + h('next race') + list([C.running.next], r => card(r.name, r.date, r.note)) + h('favorite route') + list([C.running.route], r => card(r.name, '', r.note)) + (C.running.races.length ? h('races') + list(C.running.races, r => card(r.name, r.date, r.note)) : '') + (C.running.log.length ? h('log') + list(C.running.log, l => card(l.date, '', l.note)) : '') },
   music: { icon: '🎸', title: 'instruments', body: instrumentsPanel },
-  cork: { icon: '📌', title: 'tech and society work', body: () => `<p><a class="plink" href="${esc(C.contact.find(c => c.label === 'substack').href)}" target="_blank" rel="noopener">${esc(C.policy.substack)} →</a></p>` + (C.policy.projects.length ? h('projects') + list(C.policy.projects, p => card(p.title, p.date, p.text, links(p))) : '') + h('policy work') + list(C.policy.work, w => card(w.title, meta(w), w.text)) + h('hackathons + community') + list(C.policy.community, w => card(w.title, meta(w), w.text))
+  cork: { icon: '📌', title: 'tech and society work', body: () => `<p><a class="plink" href="${esc(C.contact.find(c => c.label === 'substack').href)}" target="_blank" rel="noopener">${esc(C.policy.substack)} →</a></p>` + (C.policy.projects.length ? h('projects') + list(C.policy.projects, p => card(p.title, p.date, p.text, links(p))) : '') + h('policy work') + list(C.policy.work, w => card(w.title, meta(w), w.text, links(w))) + h('hackathons + community') + list(C.policy.community, w => card(w.title, meta(w), w.text))
     + (C.policy.writeups.length ? h('write-ups') + list(C.policy.writeups, w => card(w.title, w.date, w.text, w.url ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">read →</a>` : '')) : '') },
   books: { icon: '📚', title: "what i'm reading", body: reading },
   bed: { icon: '🌙', title: 'before i fall asleep', body: thoughts },
@@ -158,14 +158,16 @@ export const PANELS = {
   win_bedroom: { icon: '🌆', title: 'new york, right now', body: nycPanel },
 };
 export const SPOT_ICON = Object.fromEntries(Object.entries(PANELS).map(([k, v]) => [k, v.icon]));
+// nothing written in these yet: they say "coming soon" if you click the object, and stay out of the menus until there's something to read
+export const EMPTY = new Set([!(C.reading.now.length + C.reading.finished.length + C.reading.wishlist.length) && 'books', !C.thoughts.length && 'bed']);
 /* the key for each room (the menus along the bottom): [object id, what it opens] */
-export const ROOM_MENU = {
+export const ROOM_MENU = Object.fromEntries(Object.entries({
   office: [['laptop', 'work'], ['product', 'product'], ['photo', 'about me'], ['letters', 'contact me'], ['gt', 'georgia tech'], ['finance', 'finance'], ['wedding', 'wedding planning'], ['coffee', 'barista'], ['map', 'travel'], ['win_office', 'nyc right now']],
   nook: [['cork', 'tech and society work'], ['books', 'reading'], ['win_nook', 'nyc right now']],
   closet: [['sewing', 'fashion tech'], ['rack', 'outfits']],
   'creative studio': [['climb', 'climbing + hiking'], ['dance', 'dance'], ['yoga', 'yoga'], ['running', 'running'], ['music', 'instruments'], ['win_studio', 'nyc right now']],
   bedroom: [['bed', 'late-night thoughts'], ['win_bedroom', 'nyc right now']],
-};
+}).map(([room, items]) => [room, items.filter(([id]) => !EMPTY.has(id))]));
 // objects that open the same panel as another one
 export const SAME = { win_studio: 'win_office', win_nook: 'win_office', win_bedroom: 'win_office' };
 // the order of the prev / next buttons inside panels: room by room, no repeats, contact last

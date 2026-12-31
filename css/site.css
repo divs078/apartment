@@ -233,7 +233,7 @@ button { font-family: inherit; }
 .trip small { display: block; font-weight: 400; font-size: 13.5px; color: var(--ink2); }
 .trip i { margin-left: auto; white-space: nowrap; font-size: 13.5px; color: var(--ink2); }
 .trip span { color: var(--terra); }
-.trip:hover { border-color: var(--terra); }
+button.trip:hover { border-color: var(--terra); } div.trip { cursor: default; }
 .yt { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; margin: 8px 0; background: #000; }
 .vids { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); gap: 10px; margin: 8px 0; }
 .vids video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #000; }

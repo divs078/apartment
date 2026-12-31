@@ -77,7 +77,7 @@ const productAtGT = "Scaled Georgia Tech's product management club to 600+ membe
    type: 'fulltime' | 'internship' | 'research' | 'leadership' | 'role'
    dates are 'YYYY-MM'; end: null means present */
 export const work = [
-  { org: 'Microsoft', team: 'Customer Solutions and Incubations', role: 'Technical Program Manager', type: 'fulltime', start: '2026-03', end: null, text: '', tags: [] },
+  { org: 'Microsoft', team: 'Customer Solutions and Incubations', role: 'Technical Program Manager', type: 'fulltime', start: '2026-03', end: null, text: 'On a customer incubations team for SAP, doing a lot of agent building and security work.', tags: [] },
   { org: 'Microsoft', team: 'Customer Solutions and Incubations', role: 'Technical Program Management Intern', type: 'internship', start: '2025-05', end: '2025-08', text: '', tags: [] },
   { org: 'Emory University', role: 'Machine Learning Researcher', type: 'research', start: '2025-01', end: '2025-05', text: 'Studied brain reward pathways and built Unity-based environments for behavioral experiments.', tags: ['machine learning', 'neuroscience', 'unity'] },
   { org: 'Product @ GT', role: 'President', type: 'leadership', start: '2024-08', end: '2025-06', text: productAtGT, tags: ['product management', 'leadership'] },
@@ -268,7 +268,7 @@ export const instruments = [   // videos: files in assets/guitar, with a poster 
 export const policy = {
   substack: 'i write about this stuff sometimes on my substack',   // the link itself is in contact, above
   work: [
-    { title: 'Intern', org: 'My Capitol', date: 'oct 2026 – now', text: 'A startup bringing AI to mobilizing voters.' },
+    { title: 'Intern', org: 'My Capitol', date: 'oct 2026 – now', text: 'A startup bringing AI to mobilizing voters.', site: 'https://mycapitol.ai/' },
     { title: 'Generative AI Policy Fellow', org: 'Paragon', date: 'mar – jun 2024', text: 'Worked with the Georgia government to draft policies on generative AI, affecting over 40,000 state employees. Reviewed 85+ national and international policies to create educational resources that help lawmakers make informed decisions.' },
     { title: 'Technology Policy Intern', org: 'Technology Association of Georgia', date: 'jun – aug 2023', text: 'Researched how technology policy varies across states and summarized insights for policy discussions.' },
   ],
