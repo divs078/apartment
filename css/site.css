@@ -33,7 +33,7 @@ button { font-family: inherit; }
 .chip, .btn { font-size: 15px; color: var(--cream); background: rgba(36,26,34,.72); backdrop-filter: blur(6px); border: 1.5px solid rgba(246,236,218,.22); border-radius: 999px; padding: 6px 14px; }
 .btn { cursor: pointer; }
 .btn:hover { border-color: var(--amber); }
-.btn:focus-visible, #prompt:focus-visible, #act:focus-visible, .rlabel:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+.btn:focus-visible, #prompt:focus-visible, #act:focus-visible, #petBtn:focus-visible, .rlabel:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
 .btn[aria-pressed="true"] { background: var(--amber); color: var(--ink); border-color: var(--amber); }
 /* along the bottom: a key for each room, about me, contact me */
 #dock { position: absolute; z-index: 5; left: 0; right: 0; bottom: 0; height: var(--dock); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 14px env(safe-area-inset-bottom, 0px); background: rgba(36,26,34,.8); border-top: 1.5px solid rgba(246,236,218,.14); }
@@ -68,10 +68,10 @@ button { font-family: inherit; }
 
 /* interaction prompt */
 #prompts { position: absolute; left: 0; top: 0; z-index: 3; display: grid; justify-items: center; gap: 5px; }
-#prompt, #act { font-size: 15px; color: var(--ink); background: var(--paper); border: 0; border-radius: 14px; padding: 6px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.35); white-space: nowrap; cursor: pointer; }
-#act { background: var(--sage); }
-#prompt kbd, #act kbd { font-family: inherit; font-size: 13px; font-weight: 600; background: var(--amber); border-radius: 6px; padding: 1px 7px; margin-left: 5px; }
-#prompt:not([hidden]), #act:not([hidden]) { animation: pop .25s ease-out; }
+#prompt, #act, #petBtn { font-size: 15px; color: var(--ink); background: var(--paper); border: 0; border-radius: 14px; padding: 6px 12px; box-shadow: 0 6px 18px rgba(0,0,0,.35); white-space: nowrap; cursor: pointer; }
+#act { background: var(--sage); } #petBtn { background: var(--rose); }
+#prompt kbd, #act kbd, #petBtn kbd { font-family: inherit; font-size: 13px; font-weight: 600; background: var(--amber); border-radius: 6px; padding: 1px 7px; margin-left: 5px; }
+#prompt:not([hidden]), #act:not([hidden]), #petBtn:not([hidden]) { animation: pop .25s ease-out; }
 @keyframes pop { from { opacity: 0; } }
 
 /* divya's name tag */
@@ -158,7 +158,7 @@ button { font-family: inherit; }
 @keyframes fade { from { opacity: 0; } }
 #panel { width: min(640px, 100%); max-height: min(82vh, 760px); display: flex; flex-direction: column; background: var(--paper); color: var(--ink); border-radius: 22px; box-shadow: 0 30px 80px rgba(0,0,0,.5); overflow: hidden; animation: rise .25s ease-out; }
 @keyframes rise { from { transform: translateY(14px); opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { #panelWrap, #panel, #prompt, #key { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { #panelWrap, #panel, #prompt, #petBtn, #key { animation: none !important; } }
 .p-head { display: flex; align-items: center; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px dashed rgba(46,33,41,.15); }
 .p-icon { font-size: 30px; width: 48px; height: 48px; display: grid; place-items: center; background: rgba(233,168,76,.18); border-radius: 14px; }
 .p-title { margin: 0; font-size: 24px; font-weight: 600; font-style: italic; line-height: 1.15; }

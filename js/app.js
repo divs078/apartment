@@ -8,6 +8,7 @@ import { PANELS, SPOT_ICON, ROOM_MENU, SAME, TOUR } from './panels.js';
 import * as C from './content.js';
 import * as AV from './avatar.js';
 import { ACTIONS, SPOT_ACTION, DAILY } from './actions.js';
+import { makeDog } from './dog.js';
 
 const ASSET = 'assets/apartment/';
 const fresh = url => fetch(url, { cache: 'no-cache' });   // ask the server if the file changed, so a new render shows up on a normal refresh
@@ -106,6 +107,7 @@ const divya = actor({ role: 'divya', look: store.get('outfit') || 'cozy', speed:
 const dist = () => Math.hypot(me.X - divya.X, me.Y - divya.Y);
 const cam = { x: 0, y: 0, k: 1, z: 0 };   // z = zoom relative to the whole-apartment view (0 = not set yet)
 const keys = new Set();
+let dog = null;   // the dachshund (js/dog.js)
 let panelOpen = null, near = null, nearDivya = false, talk = null, tour = null, job = null, clock = 0, music = null, look = null, lookKey = '', hoverSpot = null;
 
 /* ---------------- canvas ---------------- */
@@ -173,12 +175,7 @@ function drawPerson(a, t) {
   if (key !== a.key) {   // only redo the light + depth work when something changed
     a.key = key;
     // match the room light
-    ac.globalCompositeOperation = 'copy'; ac.drawImage(img, 0, 0);
-    const L = look, k = L.n * .5 + L.dim * .5;
-    if (k > 0) { ac.globalCompositeOperation = 'multiply'; ac.fillStyle = `rgb(${255 - 140 * k},${255 - 160 * k},${255 - 115 * k})`; ac.fillRect(0, 0, sw, sh); }
-    if (L.n > .3) { ac.globalCompositeOperation = 'source-atop'; ac.globalAlpha = .12 * L.n; ac.fillStyle = '#ffb35c'; ac.fillRect(0, 0, sw, sh); ac.globalAlpha = 1; }
-    ac.globalCompositeOperation = 'destination-in'; ac.drawImage(img, 0, 0); ac.globalCompositeOperation = 'source-over';
-    const id = ac.getImageData(0, 0, sw, sh), px = id.data;
+    const id = lit(img, sw, sh), px = id.data;
     if (!A.flat) {
       // hide the parts that are behind furniture (per-pixel depth test against the Blender depth map)
       const dBase = depthW(a.X, a.Y, 0) - 0.07 - (A.bias || 0), ppz = -P.z[1];
@@ -196,6 +193,16 @@ function drawPerson(a, t) {
   ctx.save(); ctx.translate(fx, fy + lift); ctx.scale(1, 1 + breathe);
   ctx.drawImage(a.occ, 0, 0, sw, sh, -foot[0] / AV, -foot[1] / AV, sw / AV, sh / AV);
   ctx.restore();
+}
+
+// how the room's light falls on someone: draws their picture on the scratch canvas (ac), tinted to match
+function lit(img, w, h) {
+  ac.globalCompositeOperation = 'copy'; ac.drawImage(img, 0, 0);
+  const L = look, k = L.n * .5 + L.dim * .5;
+  if (k > 0) { ac.globalCompositeOperation = 'multiply'; ac.fillStyle = `rgb(${255 - 140 * k},${255 - 160 * k},${255 - 115 * k})`; ac.fillRect(0, 0, w, h); }
+  if (L.n > .3) { ac.globalCompositeOperation = 'source-atop'; ac.globalAlpha = .12 * L.n; ac.fillStyle = '#ffb35c'; ac.fillRect(0, 0, w, h); ac.globalAlpha = 1; }
+  ac.globalCompositeOperation = 'destination-in'; ac.drawImage(img, 0, 0); ac.globalCompositeOperation = 'source-over';
+  return ac.getImageData(0, 0, w, h);
 }
 
 function drawGlow(t) {
@@ -648,12 +655,13 @@ function updateHud() {
   const put = (el, html) => { el.hidden = !html; if (html && el.dataset.html !== html) { el.dataset.html = html; el.innerHTML = html; } };
   put(pr, free && nearDivya ? `<span aria-hidden="true">💬</span> talk to divya <kbd>${touch ? 'tap' : 'E'}</kbd>` : free && near ? `<span aria-hidden="true">${SPOT_ICON[near.id] || '✦'}</span> ${near.name} <kbd>${touch ? 'tap' : 'E'}</kbd>` : '');
   put(ac_, free && action ? `${me.act ? { dance: 'stop dancing', coffee: 'finish the coffee', keys: 'stop playing' }[action] || 'get up' : ACTIONS[action].label} <kbd>${touch ? 'tap' : 'F'}</kbd>` : '');
+  put($('#petBtn'), free && dog?.near() ? `<span aria-hidden="true">🐾</span> pet the dog <kbd>${touch ? 'tap' : 'P'}</kbd>` : '');
   const [px, py] = toScreen(...proj(me.X, me.Y, headZ(me))); $('#prompts').style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`;
   const [dx, dy] = toScreen(...proj(divya.X, divya.Y, headZ(divya))), tag = $('#dtag');
   tag.style.transform = `translate(${dx}px, ${dy}px) translate(-50%, -100%)`; tag.style.visibility = talk || (free && nearDivya) || dy < hudBottom() + 14 ? 'hidden' : '';
   const says = divya.act?.id === 'wave' ? C.chat.wave : tour && !divya.act ? 'this way!' : '';
   put(tag, `<b>divya${says ? ':' : ''}</b>${says ? ` “${says}”` : divya.act ? ` · ${ACTIONS[divya.act.id].doing}` : ''}`);
-  const mine = $('#mtag'); put(mine, me.name ? esc(me.name) : ''); mine.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`; mine.style.visibility = picker.open || !pr.hidden || !ac_.hidden || py < hudBottom() + 14 ? 'hidden' : '';
+  const mine = $('#mtag'); put(mine, me.name ? esc(me.name) : ''); mine.style.transform = `translate(${px}px, ${py}px) translate(-50%, -100%)`; mine.style.visibility = picker.open || !pr.hidden || !ac_.hidden || !$('#petBtn').hidden || py < hudBottom() + 14 ? 'hidden' : '';
   const bu = $('#bubble');
   if (talk) { const w = bu.offsetWidth / 2 + 8; bu.style.transform = `translate(${clamp(dx, w, CW - w)}px, ${clamp(dy - 12, bu.offsetHeight + hudBottom() + 8, Math.max(CH - 40, bu.offsetHeight + hudBottom() + 8))}px) translate(-50%, -100%)`; }
   showRoom(roomAt(me.X, me.Y));
@@ -663,6 +671,13 @@ const actHere = () => SPOT_ACTION[near?.id] || Object.keys(ACTIONS).find(k => Ma
 const useAct = () => { const id = me.act?.id || actHere(); if (id) doAct(id); };
 $('#prompt').addEventListener('click', useNear); $('#act').addEventListener('click', useAct);
 $('#dtag').addEventListener('click', goTalk);
+function petDog() {   // walk over if the dog's across the room
+  if (!dog || talk || tour || job) return;
+  const pet = () => { if (!me.act) faceTo(me, dog.X, dog.Y); dog.pet(); toast('good dog! ♥'); };
+  if (dog.near()) { pet(); return; }
+  dog.stay(); walkTo(me, ...dog.beside(), pet);
+}
+$('#petBtn').addEventListener('click', petDog);
 
 /* ---------------- input ---------------- */
 const KEYMAP = { ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right' };
@@ -681,6 +696,7 @@ addEventListener('keydown', e => {
   if (tour || job) return;
   if ((near || nearDivya) && (e.code === 'KeyE' || ((e.key === 'Enter' || e.key === ' ') && document.activeElement === view))) { e.preventDefault(); useNear(); }
   if (e.code === 'KeyF' && !e.metaKey && !e.ctrlKey) useAct();
+  if (e.code === 'KeyP' && !e.metaKey && !e.ctrlKey && dog?.near()) petDog();
   if (e.code === 'KeyZ') toggleZoom();
 });
 addEventListener('keyup', e => { if (KEYMAP[e.code]) keys.delete(KEYMAP[e.code]); });
@@ -693,6 +709,7 @@ function onDivya(ix, iy) {
 function spotAt(sx, sy) {
   const [ix, iy] = toImage(sx, sy);
   if (onDivya(ix, iy)) return { divya: true };
+  if (dog?.hit(ix, iy)) return { dog: true };
   // on the floor (or a rug)? then it's a walk, not an object
   const [X, Y] = unprojFloor(ix, iy), ds = sceneDepth(ix, iy);
   const onFloor = Math.abs(ds - depthW(X, Y, 0)) < 0.05 && inside(X, Y);
@@ -709,9 +726,9 @@ view.addEventListener('pointermove', e => {
   if (touch) return;
   const r = view.getBoundingClientRect(), h = spotAt(e.clientX - r.left, e.clientY - r.top), tip = $('#tip');
   hoverSpot = h.spot || null;
-  view.style.cursor = h.spot || h.divya ? 'pointer' : h.floor ? 'crosshair' : 'default';
-  if (!h.spot && !h.divya) { tip.hidden = true; return; }
-  tip.innerHTML = h.divya ? '<b>💬 talk to divya</b>' : `<b>${SPOT_ICON[h.spot.id] || ''} ${h.spot.name}</b>`; tip.hidden = false;
+  view.style.cursor = h.spot || h.divya || h.dog ? 'pointer' : h.floor ? 'crosshair' : 'default';
+  if (!h.spot && !h.divya && !h.dog) { tip.hidden = true; return; }
+  tip.innerHTML = h.divya ? '<b>💬 talk to divya</b>' : h.dog ? '<b>🐾 pet the dog</b>' : `<b>${SPOT_ICON[h.spot.id] || ''} ${h.spot.name}</b>`; tip.hidden = false;
   tip.style.left = Math.min(innerWidth - 280, e.clientX + 14) + 'px'; tip.style.top = (e.clientY + 16) + 'px';
 });
 view.addEventListener('pointerleave', () => { $('#tip').hidden = true; });
@@ -722,6 +739,7 @@ view.addEventListener('click', e => {
   const r = view.getBoundingClientRect(), h = spotAt(e.clientX - r.left, e.clientY - r.top);
   view.focus({ preventScroll: true });
   if (h.divya) goTalk();
+  else if (h.dog) petDog();
   else if (h.spot) { if (h.spot.id === 'speaker') { interact(h.spot); return; } walkToSpot(h.spot); }
   else if (h.floor) { const [X, Y] = h.floor; if (inside(X, Y)) walkTo(me, X, Y); ripple(e.clientX, e.clientY); }
 });
@@ -775,7 +793,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.1, (now - last) / 1000); last = now; const t = now / 1000;
   W.tickStorm(dt);
-  clock = t; step(me, dt); step(divya, dt);
+  clock = t; step(me, dt); step(divya, dt); if (dog) { step(dog, dt); dog.live(dt); }
   if (job && !me.path && !divya.path && !(job.at > clock)) { const f = job.then; job = null; f(); }
   liveHerLife(); followMusic();
   near = findNear(); nearDivya = dist() < (near ? 1.1 : 1.5);
@@ -791,7 +809,8 @@ function frame(now) {
   W.drawSky(ctx, S.windows, t, u);
   ctx.drawImage(roomC, 0, 0);
   drawTourGlow(t);
-  for (const a of [me, divya].sort((a, b) => depthW(b.X, b.Y, 0) - depthW(a.X, a.Y, 0))) drawPerson(a, t);
+  for (const a of [me, divya, dog].filter(Boolean).sort((a, b) => depthW(b.X, b.Y, 0) - depthW(a.X, a.Y, 0))) a === dog ? dog.draw(t) : drawPerson(a, t);
+  dog?.drawHearts(t);
   drawSteam(t); drawGlow(t); drawMotes(t);
   updateHud();
   if (!reduce && now - lastGrain > 90) { grain(); lastGrain = now; }
@@ -820,6 +839,9 @@ function refreshWx() { W.update(); const l = W.label(), c = $('#wx'); c.hidden =
   roomC.width = S.size[0]; roomC.height = S.size[1];
   for (const c of [avC, me.occ, divya.occ]) [0, 1].forEach(i => c[i ? 'height' : 'width'] = Math.max(S.avatar.size[i], S.poses.size[i]));
   buildGrid(); resize(); buildHud();
+  makeDog(S.dog, { actor, me, divya, ctx, proj, depthW, sceneDepth, lit, walkTo, faceTo, lineFree, nearestFree, blocked, reduce, scale: S.avatar.scale, lift: P.z[1], light: () => lookKey, now: () => clock, busy: () => talk || tour || job || panelOpen || picker.open,
+    load: f => retry(async () => (await fresh(ASSET + f)).blob()).then(b => createImageBitmap(b, { colorSpaceConversion: 'none', premultiplyAlpha: 'none' })) })
+    .then(d => { dog = d; window.__apt.dog = d; }).catch(e => console.warn('the dog is hiding', e));   // the apartment still works without the dog
   // preview flags (not shown in the UI): ?wx=snow&time=dusk
   if (q.get('wx')) W.wx.override = q.get('wx'); if (q.get('time')) W.wx.timeOverride = q.get('time');
   refreshWx(); W.fetchWeather(refreshWx);

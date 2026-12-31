@@ -8,6 +8,9 @@ const tune = (p, v, bar, s, vol) => { for (const [at, m, len] of bar || []) if (
 const ELISE = [[76,75,76,71,74,72],[69,0,0,60,64,69],[71,0,0,64,68,71],[72,0,0,64,76,75],[76,75,76,71,74,72],[69,0,0,60,64,69],[71,0,0,64,72,71],[69,0,0,0,76,75]];
 const ELISE_L = [0,[45,52,57],[40,52,56],[45,52,57],0,[45,52,57],[40,52,56],[45,52,57]];
 const GYM = { 4: [[2,78,2],[4,81,2]], 5: [[0,79,2],[2,78,2],[4,73,2]], 6: [[0,71,2],[2,73,2],[4,74,2]], 7: [[0,69,6]], 8: [[0,66,6]] };
+const TEENTAAL = 'Dha Dhin Dhin Dha Dha Dhin Dhin Dha Dha tin tin ta ta Dhin Dhin Dha'.split(' ');
+const LEHRA = [[0,74,3],[3,73,1],[4,71,2],[6,69,2],[8,68,2],[10,69,2],[12,66,4],[16,64,2],[18,66,2],[20,68,2],[22,66,2],[24,64,2],[26,66,2],[28,69,2],[30,71,1],[31,73,1]];
+const TAAN = [[0,74,4],[4,76,2],[6,78,2],[8,76,1],[9,74,1],[10,73,1],[11,71,1],[12,69,4]];
 const VOL = .55;
 const THEMES = {
   office: { name: 'sunset vibes', bpm: 80, bars: 4, swing: .2, cut: 4800, verb: .32, crackle: .2, gain: 0.67,
@@ -19,10 +22,13 @@ const THEMES = {
   closet: { name: 'front row house', bpm: 122, bars: 4, cut: 8000, verb: .16, gain: 0.48,
     play(p, b, s, l) { const r = [0, 0, -4, -2][b], c = [57, 60, 64, 67, 71].map(m => m + r); if (s % 4 === 0) p.kick(.75); if (s % 8 === 4) p.clap(.2); if (s % 4 === 2) p.open(.11); if (s % 2) p.hat(.04);
     if (hit('x..x..x...x..x..', s)) c.slice(1).forEach(m => p.stab(m, 2, .055)); if (hit('..x..xx...x..xx.', s)) p.synbass(33 + r, 1.6, .24); if (l % 2 && b % 2 && hit('....x..x..x.....', s)) p.vibes(c[(s >> 1) % 5] + 12, 4, .05); } },
-  dance: { name: 'kathak x hip hop', bpm: 94, bars: 4, swing: .08, cut: 8500, verb: .2, gain: 0.45,
-    play(p, b, s, l) { if (hit('x......x..x.....', s)) p.kick(.8); if (hit('....x.......x...', s)) p.snare(.36, 1700); if (s % 4 === 2) p.hat(.07); if (s === 0) { p.sub(38, 10, .3); p.sitar(50, 14, .05); p.sitar(57, 14, .04); }
-    const t = ['D.nnD.t.D.nnt.tt', 'D.nnD.t.D.ntDtnt'][b === 3 ? 1 : 0][s]; if (t === 'D') { p.ge(.4); p.na(.13); } if (t === 'n') p.na(.15); if (t === 't') p.na(.09, 1.32);
-    tune(p, 'sitar', (l % 2 ? [[[0,74,3],[3,75,1],[4,78,4],[8,79,2],[10,78,2],[12,75,4]], [[0,74,6],[8,72,2],[10,74,4]], [[0,81,4],[4,82,2],[6,81,2],[8,79,2],[10,78,6]], [[0,79,2],[2,78,2],[4,75,4],[8,74,8]]] : [[[0,74,6],[8,78,2],[10,79,4]], [[0,81,8]], [[0,79,2],[2,78,2],[4,75,6],[12,78,2]], [[0,74,10]]])[b], s, .2); } },
+  // a kathak class: teentaal (16 beats) on tabla, a tanpura drone, the repeating lehra melody on harmonium, and ankle bells. a tihai every 4th cycle lands on beat one
+  dance: { name: 'kathak, teentaal', bpm: 132, bars: 4, steps: 32, div: .5, cut: 7500, verb: .3, gain: 0.72,
+    play(p, b, s, l) { if (s % 8 === 0) p.tanpura([45, 50, 50, 38][s / 8 % 4], 14, .1);
+    tune(p, 'reed', LEHRA, s, .05); if (b % 2) tune(p, 'sitar', b === 1 ? LEHRA : TAAN, s, .1);
+    if (b === 3 && s >= 16) { const k = (s - 16) % 6; if (k === 4) { p.ge(.42); p.na(.17); p.bells(.05); } else if (k < 4) { p.na(.1, k % 2 ? .75 : 1.32); p.bells(.018); } return; }
+    if (s % 2 === 0) { const i = s / 2, bol = TEENTAAL[i]; if (bol[0] === 'D') p.ge(i ? .32 : .44); if (bol.endsWith('in')) p.tin(.13); else p.na(.16); p.bells(i ? i % 4 ? .022 : .035 : .06); }
+    else if (b === 2 || s % 8 === 7) { p.na(.06, s % 4 === 1 ? 1.32 : .75); if (b === 2) p.bells(.014); } } },
   instruments: { name: 'garage rock', bpm: 132, bars: 4, cut: 8500, verb: .1, gain: 0.34,
     play(p, b, s) { const R = [[40,'x..x..x.x.......'],[43,'x..x..x.........'],[45,'x..x..x.x.......'],[38,'x..x....x.x.x.x.']][b]; if (hit(R[1], s)) { p.dist(R[0], 2.4, .1); p.dist(R[0] + 7, 2.4, .08); p.dist(R[0] + 12, 2.4, .05); } if (s % 2 === 0) p.bass(R[0] - (R[0] > 42 ? 12 : 0), 1.8, .2); if (hit('x.....x.xx......', s)) p.kick(.85); if (hit('....x.......x...', s)) p.snare(.6, 1700); if (s % 2 === 0) p.hat(.1); if (s === 0 && b === 0) p.open(.2); } },
   keys: { name: 'beethoven, für elise', bpm: 72, bars: 8, steps: 6, div: .25, cut: 7000, verb: .24, gain: 0.37,
@@ -61,6 +67,8 @@ function band(ac, K, dest, T) {
     synbass(m, len, vol) { const l = filt('lowpass', 700, 3, out), d = len * S; osc('sawtooth', hz(m), t0, d, vol * .8, .005, .35, .03, l); osc('sine', hz(m), t0, d, vol, .006, .5, .03, out); },
     sub(m, len, vol) { const o = osc('sine', hz(m), t0, len * S, vol, .004, .25, .06, out); o.frequency.setValueAtTime(hz(m) * 2.2, t0); o.frequency.exponentialRampToValueAtTime(hz(m), t0 + .05); osc('triangle', hz(m) * 2, t0, len * S, vol * .16, .004, .2, .05, out); },
     sitar(m, len, vol) { const s = ac.createBufferSource(), w = ac.createWaveShaper(), g = ac.createGain(), pre = ac.createGain(), c = new Float32Array(512), d = len * S; for (let i = 0; i < 512; i++) { const x = i / 256 - 1; c[i] = x > 0 ? Math.tanh(x * 5) : x * .8; } w.curve = c; s.buffer = K.string(m, .95, .998); s.playbackRate.setValueAtTime(.944, t0); s.playbackRate.exponentialRampToValueAtTime(1, t0 + .07); pre.gain.value = 1.4; g.gain.setValueAtTime(vol, t0); g.gain.setValueAtTime(vol, t0 + d); g.gain.linearRampToValueAtTime(0, t0 + d + .12); const h = filt('highpass', 260, .6); s.connect(pre); pre.connect(w); w.connect(g); g.connect(h); s.start(t0); s.stop(t0 + d + .13); },
+    tanpura(m, len, vol) { const s = ac.createBufferSource(), w = ac.createWaveShaper(), c = new Float32Array(512), g = env(vol, t0, len * S, .03, .12, .4); for (let i = 0; i < 512; i++) { const x = i / 256 - 1; c[i] = x > 0 ? Math.tanh(x * 3) : x * .9; } w.curve = c; s.buffer = K.string(m, .7, .9995); s.connect(w); w.connect(g); g.connect(melodic); s.start(t0); s.stop(t0 + len * S + .45); },
+    reed(m, len, vol) { const l = filt('lowpass', 2300, .6), d = len * S; for (const k of [.998, 1.002]) osc('sawtooth', hz(m) * k, t0, d * .94, vol * .6, .035, .8, .06, l); osc('square', hz(m - 12), t0, d * .94, vol * .3, .04, .8, .06, l); },
     dist(m, len, vol) { const s = ac.createBufferSource(), g = env(vol * 9, t0, len * S, .003, .5, .03); s.buffer = K.string(m, .8, .998); s.connect(g); g.connect(drive()); s.start(t0); s.stop(t0 + len * S + .1); },
     hush(m, vol) { const f = hz(m), d = S * 8; osc('sine', f, t0, d * .875, vol, d * .35, .6, d * .375); osc('sine', f * 1.004, t0, d * .875, vol * .6, d * .4, .6, d * .375); },
     chime(m, vol) { const f = hz(m), d = S * 6; osc('triangle', f, t0, d * .7, vol, .006, .08, d * .3); osc('sine', f * 2, t0, d * .42, vol * .3, .004, .03, d * .18); },
@@ -69,6 +77,8 @@ function band(ac, K, dest, T) {
     clap(vol) { for (const d of [0, .011, .023]) noise(t0 + d, d > .02 ? .16 : .02, vol * 1.8, 'bandpass', 1400, 1.1); },
     hat(vol, late = 0) { noise(t0 + late * S, .04, vol, 'highpass', 7500); }, open(vol) { noise(t0, .16, vol, 'highpass', 7000); },
     ge(vol) { const o = osc('sine', 85, t0, .32, vol, .003, .02, .04, out); o.frequency.setValueAtTime(78, t0); o.frequency.exponentialRampToValueAtTime(118, t0 + .16); },
+    tin(vol) { osc('sine', 590, t0, .34, vol, .001, .03, .05); osc('sine', 890, t0, .2, vol * .3, .001, .03); noise(t0, .01, vol * .4, 'bandpass', 2400); },
+    bells(vol) { for (let i = 0; i < 6; i++) osc('sine', 4200 + Math.random() * 3800, t0 + Math.random() * .035, .07 + Math.random() * .08, vol * (.4 + Math.random() * .6), .001, .02, .02); },
     na(vol, k = 1) { osc('sine', 590 * k, t0, .16, vol, .001, .02, .03); osc('sine', 1180 * k, t0, .09, vol * .5, .001, .02); noise(t0, .015, vol * .8, 'bandpass', 3000); },
   };
   const loops = []; const bed = (b, vol, f, wave) => { const s = ac.createBufferSource(), g = ac.createGain(), l = filt(f ? 'lowpass' : 'highpass', f || 200, .5, out); s.buffer = b; s.loop = true; g.gain.value = vol; s.connect(g); g.connect(l); s.start(); loops.push(s); if (wave) { const o = ac.createOscillator(), a = ac.createGain(); o.frequency.value = .11; a.gain.value = vol * .75; o.connect(a); a.connect(g.gain); o.start(); loops.push(o); } };

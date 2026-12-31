@@ -2107,5 +2107,29 @@
   ],
   "frames": 7,
   "path": "avatar/{outfit}/{dir}{frame}.webp"
+ },
+ "dog": {
+  "size": [
+   304,
+   264
+  ],
+  "foot": [
+   152.0,
+   172.1
+  ],
+  "frames": [
+   "stand0",
+   "stand1",
+   "walk0",
+   "walk1",
+   "walk2",
+   "walk3",
+   "walk4",
+   "walk5",
+   "sit0",
+   "sit1",
+   "nap0"
+  ],
+  "range": 0.7
  }
 }
