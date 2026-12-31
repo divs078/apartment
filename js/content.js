@@ -298,7 +298,6 @@ export const policy = {
 // what i'm reading (the bookshelf)
 export const reading = {
   now: [           // { title: '...', author: '...', note: 'why i picked it up' }
-    { title: 'Heated Rivalry', author: 'Rachel Reid' },
     { title: 'The Hiroshima Men', author: 'Iain MacGregor' },
   ],
   finished: [      // { title: '...', author: '...', note: 'one-line review', stars: 4 }
