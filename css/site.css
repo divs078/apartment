@@ -193,6 +193,13 @@ button { font-family: inherit; }
 .spots + .beli { margin: 12px 0 0; }
 .plink { display: inline-block; margin: 6px 16px 0 0; }
 .learn-progress { display: flex; align-items: center; justify-content: center; margin: 12px 0 16px; }
+.learn-preview { width: 100%; display: grid; gap: 5px; text-align: left; color: var(--ink); background: linear-gradient(135deg, rgba(233,168,76,.22), rgba(143,167,125,.18)); border: 1.5px solid rgba(233,168,76,.38); border-radius: 16px; padding: 14px 16px; cursor: pointer; }
+.learn-preview:hover { border-color: var(--amber); box-shadow: 0 8px 22px rgba(233,168,76,.12); }
+.learn-preview:focus-visible { outline: 3px solid var(--terra); outline-offset: 2px; }
+.learn-preview-label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: #526442; }
+.learn-preview b { font-size: 18px; }
+.learn-preview p { margin: 2px 0 4px; color: var(--ink2); font-size: 14.5px; line-height: 1.45; }
+.learn-preview-action { color: var(--terra); font-size: 14px; font-weight: 700; }
 .learn-progress-dot { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: rgba(46,33,41,.08); color: var(--ink2); font-size: 13px; }
 .learn-progress-dot.on { background: var(--amber); color: var(--ink); font-weight: 700; }
 .learn-progress i { width: 42px; height: 2px; background: rgba(46,33,41,.12); }

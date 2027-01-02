@@ -144,7 +144,29 @@ function financePanel() {
       <p class="learn-takeaway"><b>remember:</b> ${esc(lesson.takeaway)}</p>
     </details>`).join('');
 
-  return `
+  const learningPreview = `
+    <button class="learn-preview" type="button" data-learning-open>
+      <span class="learn-preview-label">personal finance project</span>
+      <b>learning about trading models &amp; algorithms</b>
+      <p>${esc(C.finance.learningIntro)}</p>
+      <span class="learn-preview-action">open the learning lab →</span>
+    </button>`;
+
+  return `${h('personal finance')}
+    ${learningPreview}
+    ${h('fintech projects')}${list(C.finance.projects.filter(p => p.title !== 'learning about trading models & algorithms'), p => card(p.title, p.date, p.text, links(p)))}
+    ${h('venture')}${list(C.finance.venture, v => card(v.title, meta(v), v.text))}`;
+}
+
+function financeLearningLab() {
+  const lessons = C.finance.learning.map((lesson, i) => `
+    <details class="learn-lesson" ${i === 0 ? 'open' : ''}>
+      <summary><b>${esc(lesson.title)}</b><span aria-hidden="true">＋</span></summary>
+      <p>${esc(lesson.text)}</p>
+      <p class="learn-takeaway"><b>remember:</b> ${esc(lesson.takeaway)}</p>
+    </details>`).join('');
+
+  return `<button class="back" type="button" data-learning-back>‹ back to personal finance</button>
     <p class="lead">${esc(C.finance.learningIntro)}</p>
     <div class="learn-progress" aria-label="learning progress">
       <span class="learn-progress-dot on">1</span><i></i><span class="learn-progress-dot">2</span><i></i><span class="learn-progress-dot">3</span>
@@ -179,15 +201,27 @@ function financePanel() {
       <button type="button" data-answer="right">decide how much of the account may be lost</button>
       <button type="button" data-answer="wrong">follow a promising social-media tip</button>
       <output class="learn-output" data-quiz-output aria-live="polite"></output>
-    </div>
-
-    ${h('fintech projects')}${list(C.finance.projects, p => card(p.title, p.date, p.text, links(p)))}
-    ${h('venture')}${list(C.finance.venture, v => card(v.title, meta(v), v.text))}
-    ${h('volunteering')}${list([C.finance.volunteering], v => card(v.title, '', v.text, links(v)))}`;
+    </div>`;
 }
 
 function mountFinance(root) {
   const body = root.querySelector('.p-body');
+  const home = body.innerHTML;
+  let scrollPosition = 0;
+
+  body.querySelectorAll('[data-learning-open]').forEach(button => button.addEventListener('click', () => {
+    scrollPosition = body.scrollTop;
+    body.innerHTML = financeLearningLab();
+    body.scrollTop = 0;
+    mountFinance(root);
+  }));
+
+  body.querySelectorAll('[data-learning-back]').forEach(button => button.addEventListener('click', () => {
+    body.innerHTML = home;
+    body.scrollTop = scrollPosition;
+    mountFinance(root);
+  }));
+
   body.querySelectorAll('[data-signal-run]').forEach(button => button.addEventListener('click', () => {
     const conditions = [...body.querySelectorAll('[data-signal]')];
     const all = conditions.every(input => input.checked);
