@@ -109,7 +109,24 @@ function instrumentsPanel() {
     ${i.text ? `<p>${esc(i.text)}</p>` : ''}${i.videos?.length ? `<div class="vids">${i.videos.map((v, k) => `<video controls playsinline preload="none" poster="${esc(v.poster)}" src="${esc(v.src)}" aria-label="${esc(i.name)} video ${k + 1}"></video>`).join('')}</div>` : ''}${i.placeholder ? ph(`what i’m learning on the ${i.name} + recordings.`) : ''}</li>`);
 }
 const ytId = url => url.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/)?.[1];
-const danceVideo = v => { const id = ytId(v.url); return card(v.title, v.style, v.text || '', (id ? `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${id}" title="${esc(v.title)}" loading="lazy" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin"></iframe>` : '') + `<a href="${esc(v.url)}" target="_blank" rel="noopener">watch on youtube →</a>`); };
+const danceVideo = v => {
+  const id = ytId(v.url);
+  if (!id) return card(v.title, v.style, v.text || '', `<a href="${esc(v.url)}" target="_blank" rel="noopener">watch on youtube →</a>`);
+  return card(v.title, v.style, v.text || '', `
+    <button class="dance-thumb" type="button" data-dance-play="${esc(id)}" data-dance-title="${esc(v.title)}" aria-label="play ${esc(v.title)}">
+      <img src="https://i.ytimg.com/vi/${esc(id)}/hqdefault.jpg" alt="${esc(v.title)} video thumbnail" loading="lazy">
+      <span aria-hidden="true">▶</span>
+    </button>
+    <a href="${esc(v.url)}" target="_blank" rel="noopener">watch on youtube →</a>`);
+};
+
+function mountDance(root) {
+  root.querySelectorAll('[data-dance-play]').forEach(button => button.addEventListener('click', () => {
+    const id = button.dataset.dancePlay;
+    const title = button.dataset.danceTitle;
+    button.outerHTML = `<iframe class="yt" src="https://www.youtube-nocookie.com/embed/${esc(id)}?autoplay=1" title="${esc(title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>`;
+  }));
+}
 
 const reading = () => {
   const R = C.reading, any = R.now.length + R.finished.length + R.wishlist.length;
@@ -159,7 +176,7 @@ export const PANELS = {
   finance: { icon: '🪙', title: 'finance', body: financePanel },
   map: { icon: '🗺️', title: 'travel', body: travel, mount: root => mountTrips(root, travel, 'all trips', wireMap) },
   climb: { icon: '🧗‍♀️', title: 'climbing + hiking', body: outdoorsPanel, mount: root => mountTrips(root, outdoorsPanel, 'climbing + hiking') },
-  dance: { icon: '💃', title: 'dance', body: () => C.dance.about.map(l => `<p>${esc(l)}</p>`).join('') + (C.dance.videos.length ? list(C.dance.videos, danceVideo) : ph(C.dance.placeholder)) },
+  dance: { icon: '💃', title: 'dance', body: () => C.dance.about.map(l => `<p>${esc(l)}</p>`).join('') + (C.dance.videos.length ? list(C.dance.videos, danceVideo) : ph(C.dance.placeholder)), mount: mountDance },
   yoga: { icon: '🧘‍♀️', title: 'yoga + a little breathing', body: () => `<p class="lead">${esc(C.yoga.status)}</p>` + h('2027 goal') + list([C.yoga.goal], g => card(`🤸‍♀️ ${g}`)) + h('retreats') + list(C.yoga.retreats, r => card(r.name, r.soon ? 'someday' : r.where)) + h('take a breath') + breathing() + (C.yoga.flows.length ? h('flows') + list(C.yoga.flows, f => card(f.name, '', (f.steps || []).join(' → '))) : ''), mount: mountBreathing },
   running: { icon: '👟', title: 'running', body: () => `<p class="lead">${esc(C.running.status)}</p>` + h('next race') + list([C.running.next], r => card(r.name, r.date, r.note)) + h('favorite route') + list([C.running.route], r => card(r.name, '', r.note)) + (C.running.races.length ? h('races') + list(C.running.races, r => card(r.name, r.date, r.note)) : '') + (C.running.log.length ? h('log') + list(C.running.log, l => card(l.date, '', l.note)) : '') },
   music: { icon: '🎸', title: 'instruments', body: instrumentsPanel },

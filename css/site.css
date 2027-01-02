@@ -241,6 +241,11 @@ button { font-family: inherit; }
 .trip span { color: var(--terra); }
 button.trip:hover { border-color: var(--terra); } div.trip { cursor: default; }
 .yt { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 10px; margin: 8px 0; background: #000; }
+.dance-thumb { position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; margin: 8px 0; padding: 0; overflow: hidden; border: 0; border-radius: 10px; background: #000; cursor: pointer; }
+.dance-thumb img { width: 100%; height: 100%; display: block; object-fit: cover; transition: transform .25s ease, filter .25s ease; }
+.dance-thumb span { position: absolute; left: 50%; top: 50%; width: 58px; height: 58px; display: grid; place-items: center; transform: translate(-50%, -50%); border-radius: 50%; background: rgba(46,33,41,.78); color: var(--cream); font-size: 22px; padding-left: 4px; box-shadow: 0 6px 24px rgba(0,0,0,.35); }
+.dance-thumb:hover img { transform: scale(1.025); filter: brightness(.88); }
+.dance-thumb:focus-visible { outline: 3px solid var(--terra); outline-offset: 3px; }
 .vids { display: grid; grid-template-columns: repeat(2, minmax(0, 160px)); gap: 10px; margin: 8px 0; }
 .vids video { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; background: #000; }
 .back { font-size: 15px; font-weight: 600; color: var(--terra); background: none; border: 0; padding: 4px 0; cursor: pointer; }
