@@ -152,9 +152,9 @@
   },
   {
    "id": "product",
-   "name": "second monitor",
+   "name": "product management",
    "room": "office",
-   "opens": "product projects + repos",
+   "opens": "product management projects + leadership",
    "rect": [
     1453.3,
     480.5,
@@ -242,9 +242,9 @@
   },
   {
    "id": "wedding",
-   "name": "wedding planning table",
+   "name": "event planning",
    "room": "office",
-   "opens": "",
+   "opens": "event planning work",
    "rect": [
     1117.6,
     816.4,
