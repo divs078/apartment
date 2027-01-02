@@ -137,118 +137,11 @@ function nycPanel(ctx) {
 }
 
 function financePanel() {
-  const learningPreview = `
-    <button class="learn-preview" type="button" data-learning-open>
-      <b>learning about trading models &amp; algorithms</b>
-      <p>${esc(C.finance.learningIntro)}</p>
-      <span class="learn-preview-action">open the learning lab →</span>
-    </button>`;
-
   return `${h('fintech projects')}${list(C.finance.projects.filter(p => p.title !== 'learning about trading models & algorithms'), p => card(p.title, p.date, p.text, links(p)))}
-    ${h('personal finance')}${learningPreview}${list([C.finance.volunteering], v => card(v.title, '', v.text))}
+    ${h('personal finance')}
+    ${list([{ title: 'learning about trading models & algorithms', text: C.finance.learningIntro }], p => card(p.title, 'jan 2027', p.text, `<a class="plink" href="https://github.com/divs078/trading-model-edu" target="_blank" rel="noopener">explore the educational project on github →</a>`))}
+    ${list([C.finance.volunteering], v => card(v.title, '', v.text))}
     ${h('venture')}${list(C.finance.venture, v => card(v.title, meta(v), v.text))}`;
-}
-
-function financeLearningLab() {
-  const lessons = C.finance.learning.map((lesson, i) => `
-    <details class="learn-lesson" ${i === 0 ? 'open' : ''}>
-      <summary><b>${esc(lesson.title)}</b><span aria-hidden="true">＋</span></summary>
-      <p>${esc(lesson.text)}</p>
-      <p class="learn-takeaway"><b>remember:</b> ${esc(lesson.takeaway)}</p>
-    </details>`).join('');
-
-  return `<button class="back" type="button" data-learning-back>‹ back to personal finance</button>
-    <p class="lead">${esc(C.finance.learningIntro)}</p>
-    <div class="learn-progress" aria-label="learning progress">
-      <span class="learn-progress-dot on">1</span><i></i><span class="learn-progress-dot">2</span><i></i><span class="learn-progress-dot">3</span>
-    </div>
-    ${h('mini lesson')}
-    <div class="learn-lessons">${lessons}</div>
-
-    ${h('try a momentum signal')}
-    <div class="learn-demo">
-      <p>Set the conditions below. The demo looks for a bullish setup.</p>
-      <label><input type="checkbox" data-signal="fast" checked> fast average is above the slow average</label>
-      <label><input type="checkbox" data-signal="price" checked> price is above the fast average</label>
-      <label><input type="checkbox" data-signal="momentum" checked> momentum is positive</label>
-      <label><input type="checkbox" data-signal="rsi" checked> RSI is above 55</label>
-      <button class="pbtn" type="button" data-signal-run>check the signal</button>
-      <output class="learn-output" data-signal-output aria-live="polite">bullish — all four conditions are met.</output>
-    </div>
-
-    ${h('risk calculator')}
-    <div class="learn-demo risk-demo">
-      <label>account size <input type="number" min="1" value="10000" data-risk="account"></label>
-      <label>maximum risk (%) <input type="number" min="0.1" step="0.1" value="1" data-risk="percent"></label>
-      <label>loss per share ($) <input type="number" min="0.01" step="0.01" value="2" data-risk="distance"></label>
-      <button class="pbtn" type="button" data-risk-run>calculate shares</button>
-      <output class="learn-output" data-risk-output aria-live="polite">risk = $100 · estimated shares = 50</output>
-    </div>
-
-    ${h('quick check')}
-    <div class="learn-quiz">
-      <p><b>Which happens first in a risk-based approach?</b></p>
-      <button type="button" data-answer="wrong">choose the biggest possible position</button>
-      <button type="button" data-answer="right">decide how much of the account may be lost</button>
-      <button type="button" data-answer="wrong">follow a promising social-media tip</button>
-      <output class="learn-output" data-quiz-output aria-live="polite"></output>
-    </div>`;
-}
-
-function mountFinance(root) {
-  const body = root.querySelector('.p-body');
-  const home = body.innerHTML;
-  let scrollPosition = 0;
-
-  body.querySelectorAll('[data-learning-open]').forEach(button => button.addEventListener('click', () => {
-    scrollPosition = body.scrollTop;
-    body.innerHTML = financeLearningLab();
-    body.scrollTop = 0;
-    mountFinance(root);
-  }));
-
-  body.querySelectorAll('[data-learning-back]').forEach(button => button.addEventListener('click', () => {
-    body.innerHTML = home;
-    body.scrollTop = scrollPosition;
-    mountFinance(root);
-  }));
-
-  body.querySelectorAll('[data-signal-run]').forEach(button => button.addEventListener('click', () => {
-    const conditions = [...body.querySelectorAll('[data-signal]')];
-    const all = conditions.every(input => input.checked);
-    const output = body.querySelector('[data-signal-output]');
-    output.textContent = all
-      ? 'bullish — all four conditions are met.'
-      : `wait — ${conditions.filter(input => !input.checked).length} condition(s) are not met.`;
-    output.className = `learn-output ${all ? 'good' : 'wait'}`;
-  }));
-
-  body.querySelectorAll('[data-risk-run]').forEach(button => button.addEventListener('click', () => {
-    const account = Number(body.querySelector('[data-risk="account"]').value);
-    const percent = Number(body.querySelector('[data-risk="percent"]').value);
-    const distance = Number(body.querySelector('[data-risk="distance"]').value);
-    const output = body.querySelector('[data-risk-output]');
-    if (!(account > 0 && percent > 0 && distance > 0)) {
-      output.textContent = 'enter positive values for every field.';
-      output.className = 'learn-output wait';
-      return;
-    }
-    const risk = account * percent / 100;
-    const shares = Math.floor(risk / distance);
-    output.textContent = `risk = $${risk.toLocaleString(undefined, { maximumFractionDigits: 2 })} · estimated shares = ${shares}`;
-    output.className = 'learn-output good';
-  }));
-
-  body.querySelectorAll('[data-answer]').forEach(button => button.addEventListener('click', () => {
-    const right = button.dataset.answer === 'right';
-    const output = body.querySelector('[data-quiz-output]');
-    body.querySelectorAll('[data-answer]').forEach(choice => choice.classList.remove('chosen', 'wrong'));
-    button.classList.add('chosen', right ? 'right' : 'wrong');
-    output.textContent = right
-      ? 'correct — size the position around an account-risk limit first.'
-      : 'not quite — protect the account before choosing a position size.';
-    output.className = `learn-output ${right ? 'good' : 'wait'}`;
-  }));
 }
 
 /* id → panel. title, icon, body(ctx) → html, mount(el, ctx) → cleanup */
@@ -263,7 +156,7 @@ export const PANELS = {
   coffee: { icon: '☕', title: 'the coffee bar', body: () => C.barista.about.map(l => `<p>${esc(l)}</p>`).join('') + h('my order right now') + list([C.barista.order], o => card(o.name, o.where)) + (C.barista.spots.length ? h('favorite coffee spot' + (C.barista.spots.length > 1 ? 's' : '')) + list(C.barista.spots, s => card(s.name, s.where)) : '') + (C.barista.drinks.length ? h('drinks i make') + list(C.barista.drinks, d => card(d.name, '', d.how)) : '') },
   wedding: { icon: '💐', title: 'wedding planning work', body: () => C.wedding.about.map(l => `<p>${esc(l)}</p>`).join('') + h('what it’s taught me') + list(C.wedding.lessons, l => card(l.title, '', l.text)) + h('who i’ve worked with') + chips(C.wedding.companies)
     + (C.wedding.boards.length ? h('mood boards') + list(C.wedding.boards, b => card(b.title, '', b.note, `<div class="swatches">${(b.colors || []).map(c => `<span style="background:${esc(c)}"></span>`).join('')}</div>`)) : '') },
-  finance: { icon: '🪙', title: 'finance', body: financePanel, mount: mountFinance },
+  finance: { icon: '🪙', title: 'finance', body: financePanel },
   map: { icon: '🗺️', title: 'travel', body: travel, mount: root => mountTrips(root, travel, 'all trips', wireMap) },
   climb: { icon: '🧗‍♀️', title: 'climbing + hiking', body: outdoorsPanel, mount: root => mountTrips(root, outdoorsPanel, 'climbing + hiking') },
   dance: { icon: '💃', title: 'dance', body: () => C.dance.about.map(l => `<p>${esc(l)}</p>`).join('') + (C.dance.videos.length ? list(C.dance.videos, danceVideo) : ph(C.dance.placeholder)) },
