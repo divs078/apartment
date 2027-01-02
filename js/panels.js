@@ -1,5 +1,5 @@
 /* What opens when you interact with each object. Words come from content.js. */
-import * as C from './content.js?v=202701012125';
+import * as C from './content.js?v=202701012127';
 import { outlines, project } from './map.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -148,13 +148,13 @@ function financePanel() {
 export const PANELS = {
   photo: { icon: '🖼️', title: "hi, i'm divya", body: () => C.about.map(l => `<p>${esc(l)}</p>`).join('') },
   laptop: { icon: '💻', title: "the work i've done", body: work },
-  product: { icon: '🗂️', title: 'product', body: () => (C.product.projects.length ? h('projects') + list(C.product.projects, project_) : ph(C.product.placeholder))
+  product: { icon: '🗂️', title: 'product management', body: () => (C.product.projects.length ? h('projects') + list(C.product.projects, project_) : ph(C.product.placeholder))
     + (C.product.leadership.length ? h('leadership') + list(C.product.leadership, p => card(p.title, meta(p), p.text)) : ''), mount: root => mountStories(root, C.product.projects) },
   letters: { icon: '✉️', title: 'say hi', body: () => `<p class="lead">the best way to reach me:</p><div class="links">${C.contact.map(l => !l.href ? `<div class="soon"><span>${esc(l.icon)}</span>${esc(l.text)}<i>coming soon</i></div>` : `<a href="${esc(l.href)}" target="_blank" rel="noopener"><span>${esc(l.icon)}</span>${esc(l.text)}</a>`).join('')}</div>` },
   gt: { icon: '🐝', title: 'georgia tech', body: () => { const G = C.georgiaTech; return `<p class="lead">${esc(G.title)} · ${esc(G.date)}</p>`
     + G.sections.map(x => h(x.name) + `<ul class="plain points">${x.points.map(([b, t]) => `<li><b>${esc(b)}</b>${t ? `: ${esc(t)}` : ''}</li>`).join('')}</ul>`).join('') + `<p class="fine">${esc(G.more)}</p>`; } },
   coffee: { icon: '☕', title: 'the coffee bar', body: () => C.barista.about.map(l => `<p>${esc(l)}</p>`).join('') + h('my order right now') + list([C.barista.order], o => card(o.name, o.where)) + (C.barista.spots.length ? h('favorite coffee spot' + (C.barista.spots.length > 1 ? 's' : '')) + list(C.barista.spots, s => card(s.name, s.where)) : '') + (C.barista.drinks.length ? h('drinks i make') + list(C.barista.drinks, d => card(d.name, '', d.how)) : '') },
-  wedding: { icon: '💐', title: 'wedding planning work', body: () => C.wedding.about.map(l => `<p>${esc(l)}</p>`).join('') + h('what it’s taught me') + list(C.wedding.lessons, l => card(l.title, '', l.text)) + h('who i’ve worked with') + chips(C.wedding.companies)
+  wedding: { icon: '💐', title: 'event planning', body: () => C.wedding.about.map(l => `<p>${esc(l)}</p>`).join('') + h('what it’s taught me') + list(C.wedding.lessons, l => card(l.title, '', l.text)) + h('who i’ve worked with') + chips(C.wedding.companies)
     + (C.wedding.boards.length ? h('mood boards') + list(C.wedding.boards, b => card(b.title, '', b.note, `<div class="swatches">${(b.colors || []).map(c => `<span style="background:${esc(c)}"></span>`).join('')}</div>`)) : '') },
   finance: { icon: '🪙', title: 'finance', body: financePanel },
   map: { icon: '🗺️', title: 'travel', body: travel, mount: root => mountTrips(root, travel, 'all trips', wireMap) },
@@ -181,7 +181,7 @@ export const SPOT_ICON = Object.fromEntries(Object.entries(PANELS).map(([k, v]) 
 export const EMPTY = new Set([!(C.reading.now.length + C.reading.finished.length + C.reading.wishlist.length) && 'books', !C.thoughts.length && 'bed']);
 /* the key for each room (the menus along the bottom): [object id, what it opens] */
 export const ROOM_MENU = Object.fromEntries(Object.entries({
-  office: [['laptop', 'work'], ['product', 'product'], ['photo', 'about me'], ['letters', 'contact me'], ['gt', 'georgia tech'], ['finance', 'finance'], ['wedding', 'wedding planning'], ['coffee', 'barista'], ['map', 'travel'], ['win_office', 'nyc right now']],
+  office: [['laptop', 'work'], ['product', 'product management'], ['photo', 'about me'], ['letters', 'contact me'], ['gt', 'georgia tech'], ['finance', 'finance'], ['wedding', 'event planning'], ['coffee', 'barista'], ['map', 'travel'], ['win_office', 'nyc right now']],
   nook: [['cork', 'tech and society work'], ['books', 'reading'], ['win_nook', 'nyc right now']],
   closet: [['sewing', 'fashion tech'], ['rack', 'outfits']],
   'creative studio': [['climb', 'climbing + hiking'], ['dance', 'dance'], ['yoga', 'yoga'], ['running', 'running'], ['music', 'instruments'], ['win_studio', 'nyc right now']],
