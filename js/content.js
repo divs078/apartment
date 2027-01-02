@@ -35,7 +35,7 @@ export const chat = {
   wave: 'come say hi!',
   again: ['hi again, {name}! make yourself at home.'],
   askTour: 'oh, do you want a tour?',
-  quickTour: 'the quick tour (5 stops)', fullTour: 'the whole place (20 stops)', whichTour: ['do you want the quick tour, or the whole place?'], noTour: 'i’ll look around myself', askCoffee: 'could i get a coffee?',
+  quickTour: 'take a quick tour (5 stops) (recommended)', fullTour: 'the whole place (20 stops)', whichTour: ['do you want the quick tour, or the whole place?'], noTour: 'i’ll look around myself', askCoffee: 'could i get a coffee?',
   no: ['of course! open anything that catches your eye, and come find me if you want a coffee ✦'],
   makingCoffee: 'one second, making your coffee…',
   coffee: ['here you go, {name}! one blackberry latte.'],
