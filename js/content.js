@@ -20,7 +20,7 @@ export const about = [
 /* ---------- the quick hello on the welcome screen, before anything else ---------- */
 export const welcome = {
   title: 'hi, i’m divya!',
-  text: 'i work in AI and product in new york. when i’m not working, you’ll probably find me running, dancing or planning my next trip. welcome to my little apartment!',
+  text: 'i work in AI and product in new york. come look around!',
 };
 
 /* ---------- what i say the first time you talk to me. {name} = what the visitor told us (it's left out if they didn't) ---------- */
