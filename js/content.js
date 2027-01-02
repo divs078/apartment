@@ -40,7 +40,7 @@ export const chat = {
   makingCoffee: 'one second, making your coffee…',
   coffee: ['here you go, {name}! one blackberry latte.'],
   swap: { desk: 'oh, take my chair!', read: 'the bean bag’s all yours!', keys: 'your turn on the keys!' },
-  quick: ['laptop', 'product', 'cork', 'sewing', 'letters'],   // the quick tour: which of the stops below, in this order
+  quick: ['laptop', 'product', 'cork', 'wedding', 'letters'],   // the quick tour: which of the stops below, in this order
   quickEnd: ['that’s the quick version, {name}! the rest of the apartment is yours to explore, and there’s a dachshund to pet ✦'],
   // the tour, in order: every object in the apartment. at: the object ("look closer" opens it). act: what i do there (see js/actions.js)
   tour: [
@@ -53,7 +53,7 @@ export const chat = {
     { at: 'coffee', act: 'coffee', text: 'the coffee bar! i worked as a barista in college, and these days i mostly make coffee for friends. here, have a blackberry latte.' },
     { at: 'map', text: 'everywhere i’ve been is coloured in. i spent two months backpacking solo in southeast asia.' },
     { at: 'finance', text: 'the finance cabinet: my fintech projects, some venture capital, and teaching financial literacy.' },
-    { at: 'wedding', text: 'the event planning table! i work with big and small wedding planning companies, both day-of and longer term.' },
+    { at: 'wedding', text: 'go to the sewing table for my fashion tech projects, the finance cabinet for trading models and fintech, and the event planning table for my work with wedding planning companies.' },
     { at: 'cork', text: 'this is the nook. the corkboard has my tech and society work: AI policy and hackathons.' },
     { at: 'books', act: 'read', text: 'my reading corner! what i’m reading goes on the bookshelf, and the bean bag is the best seat in the apartment.' },
     { at: 'rack', text: 'my closet! ever since moving to new york i’ve been getting more and more into fashion. you can pick my outfit here, too.' },
