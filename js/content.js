@@ -14,7 +14,7 @@ export const about = [
   "hi! i'm divya. i moved to new york after college, and i'm currently navigating post-grad life, building in tech, and figuring out how to make an impact.",
   'i work at microsoft on a customer incubations team for SAP, where i do a lot of agent building and security work.',
   "i'm passionate about making an impact through tech policy. in 2024 i was a generative AI policy fellow with paragon, and right now i'm also interning at My Capitol, a startup bringing AI to mobilizing voters.",
-  "on the side, i'm always picking up new hobbies. outside of my day job i work in wedding planning and fashion tech. i recently signed up for a half marathon, and i love yoga, dance and learning new instruments.",
+  "on the side, i'm always picking up new hobbies. check out the finance table for my trading models, the sewing table for fashion tech projects, and the event planning table to learn more about my event planning work.",
 ];
 
 /* ---------- the quick hello on the welcome screen, before anything else ---------- */
@@ -46,7 +46,7 @@ export const chat = {
   tour: [
     { at: 'photo', text: 'that’s me! i moved to new york after college, and i’m figuring out post-grad life while building in tech.' },
     { at: 'laptop', act: 'desk', text: 'this is my desk. i’m at microsoft, where i do a lot of agent building and security work. every job + internship is on the laptop.' },
-    { at: 'product', act: 'desk', text: 'the second monitor is my product management work, like wear whatever, which finds your style in what you already save.' },
+    { at: 'product', act: 'desk', text: 'the second monitor is my product management work: new product ideas, briefs and case studies.' },
     { at: 'win_office', text: 'every window in here shows new york’s real weather right now. my favorite spots in the city are here too.' },
     { at: 'letters', text: 'the letter tray! if you ever want to reach me, this is how.' },
     { at: 'gt', text: 'my georgia tech pennant. i graduated in december 2025, was president of product @ gt, and directed a 1,000+ person hackathon.' },
@@ -54,10 +54,10 @@ export const chat = {
     { at: 'map', text: 'everywhere i’ve been is coloured in. i spent two months backpacking solo in southeast asia.' },
     { at: 'finance', text: 'the finance cabinet: my fintech projects, some venture capital, and teaching financial literacy.' },
     { at: 'wedding', text: 'the event planning table! i work with big and small wedding planning companies, both day-of and longer term.' },
-    { at: 'cork', text: 'this is the nook. the corkboard has my tech and society work: AI policy, hackathons, and projects like data twin.' },
+    { at: 'cork', text: 'this is the nook. the corkboard has my tech and society work: AI policy and hackathons.' },
     { at: 'books', act: 'read', text: 'my reading corner! what i’m reading goes on the bookshelf, and the bean bag is the best seat in the apartment.' },
     { at: 'rack', text: 'my closet! ever since moving to new york i’ve been getting more and more into fashion. you can pick my outfit here, too.' },
-    { at: 'sewing', text: 'the sewing table is where my fashion tech lives. i worked at new york fashion week in 2025.' },
+    { at: 'sewing', text: 'the sewing table has my fashion tech projects. i worked at new york fashion week in 2025.' },
     { at: 'running', text: 'my running shoes. i could never run more than a mile, and now i’m signed up for a half marathon on march 7.' },
     { at: 'music', act: 'keys', text: 'i’ve played piano, violin and guitar, and i still pick them back up sometimes. there are videos!' },
     { at: 'yoga', act: 'yoga', text: 'i practice yoga regularly, mostly at corepower. my 2027 goal is a handstand.' },
