@@ -139,7 +139,7 @@ function nycPanel(ctx) {
 function financePanel() {
   return `${h('fintech projects')}${list(C.finance.projects.filter(p => p.title !== 'learning about trading models & algorithms'), p => card(p.title, p.date, p.text, links(p)))}
     ${h('personal finance')}
-    ${list([{ title: 'learning about trading models & algorithms', text: C.finance.learningIntro }], p => card(p.title, 'jan 2027', p.text, `<a class="plink" href="https://github.com/divs078/trading-model-edu" target="_blank" rel="noopener">explore the educational project on github →</a>`))}
+    ${list([{ title: 'learning about trading models & algorithms', text: C.finance.learningIntro }], p => card(p.title, 'jan 2027', p.text, `<a class="plink" href="https://divs078.github.io/trading-model-edu/" target="_blank" rel="noopener">open the educational learning page →</a>`))}
     ${list([C.finance.volunteering], v => card(v.title, '', v.text))}
     ${h('venture')}${list(C.finance.venture, v => card(v.title, meta(v), v.text))}`;
 }
