@@ -28,7 +28,6 @@ export const intro = [
   "oh, hi, {name}! didn't see you there!",
   "i'm currently navigating life in new york, building things in tech, and trying to figure out what i want to do with the rest of my life.",
   'i love exploring new places, and have a habit of picking up approximately seventeen hobbies at once.',
-  "right now i'm convincing myself i'll finally get good at guitar.",
 ];
 
 /* ---------- the rest of what i say ---------- */
