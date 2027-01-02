@@ -100,10 +100,8 @@ function findPath(from, to) {
 /* ---------------- state ---------------- */
 // two people live in here: the visitor (me, the one you control) and divya
 const actor = o => ({ X: 3.4, Y: 3.2, dir: 'front', moving: false, anim: 0, path: null, arrive: null, act: null, occ: document.createElement('canvas'), key: '', speed: 2.9, ...o });
-const store = { get: k => { try { return localStorage.getItem(k); } catch { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch { /* private window */ } } };
-const saved = k => { try { return JSON.parse(store.get(k)); } catch { return null; } };
-const me = actor({ role: 'guest', look: AV.tidy(saved('character')), name: store.get('name') || '' });   // name + character stay in the visitor's own browser
-const divya = actor({ role: 'divya', look: store.get('outfit') || 'cozy', speed: 2.6, next: 0 });
+const me = actor({ role: 'guest', look: AV.tidy(null), name: '' });   // nothing is saved: every visit starts from the beginning
+const divya = actor({ role: 'divya', look: 'cozy', speed: 2.6, next: 0 });
 const dist = () => Math.hypot(me.X - divya.X, me.Y - divya.Y);
 const cam = { x: 0, y: 0, k: 1, z: 0 };   // z = zoom relative to the whole-apartment view (0 = not set yet)
 const keys = new Set();
@@ -179,8 +177,9 @@ function drawPerson(a, t) {
     if (!A.flat) {
       // hide the parts that are behind furniture (per-pixel depth test against the Blender depth map)
       const dBase = depthW(a.X, a.Y, 0) - 0.07 - (A.bias || 0), ppz = -P.z[1];
+      const floor = (P.x[0] * D.dy - P.y[0] * D.dx) / DET;   // how the floor's depth changes per pixel down, so it never covers the toes of their shoes
       for (let j = 0; j < sh; j++) {
-        const iy = fy + (j - foot[1]) / AV, hgt = Math.max(0, (fy - iy) / ppz), dA = dBase + hgt * D.dz;
+        const iy = fy + (j - foot[1]) / AV, hgt = Math.max(0, (fy - iy) / ppz), dA = dBase + hgt * D.dz + Math.max(0, iy - fy) * floor;
         for (let i = 0; i < sw; i++) {
           const o = (j * sw + i) * 4; if (px[o + 3] === 0) continue;
           if (sceneDepth(fx + (i - foot[0]) / AV, iy) < dA - 0.08) px[o + 3] = 0;
@@ -198,9 +197,9 @@ function drawPerson(a, t) {
 // how the room's light falls on someone: draws their picture on the scratch canvas (ac), tinted to match
 function lit(img, w, h) {
   ac.globalCompositeOperation = 'copy'; ac.drawImage(img, 0, 0);
-  const L = look, k = L.n * .5 + L.dim * .5;
-  if (k > 0) { ac.globalCompositeOperation = 'multiply'; ac.fillStyle = `rgb(${255 - 140 * k},${255 - 160 * k},${255 - 115 * k})`; ac.fillRect(0, 0, w, h); }
-  if (L.n > .3) { ac.globalCompositeOperation = 'source-atop'; ac.globalAlpha = .12 * L.n; ac.fillStyle = '#ffb35c'; ac.fillRect(0, 0, w, h); ac.globalAlpha = 1; }
+  // only ever multiply: laying a colour over them greys out the darks and makes them look see-through
+  const { n, dim: d } = look;
+  if (n + d > 0) { ac.globalCompositeOperation = 'multiply'; ac.fillStyle = `rgb(${255 * (1 - .07 * n) * (1 - .3 * d)},${255 * (1 - .2 * n) * (1 - .3 * d)},${255 * (1 - .34 * n) * (1 - .22 * d)})`; ac.fillRect(0, 0, w, h); }
   ac.globalCompositeOperation = 'destination-in'; ac.drawImage(img, 0, 0); ac.globalCompositeOperation = 'source-over';
   return ac.getImageData(0, 0, w, h);
 }
@@ -367,8 +366,7 @@ function startTalk() {
   if (['wave', 'sleep'].includes(divya.act?.pose)) endAct(divya);
   if (!me.act) faceTo(me, divya.X, divya.Y);
   if (!divya.act) divya.dir = 'front';
-  const met = store.get('seenIntro') && !q.has('intro'); store.set('seenIntro', '1');
-  const c = C.chat;
+  const met = me.met, c = C.chat; me.met = true;
   say({ lines: [...(met ? c.again : C.intro), c.askTour], choices: [[c.quickTour, () => startTour(true)], [c.fullTour, () => startTour()], [c.askCoffee, askCoffee], [c.noTour, () => say({ lines: c.no })]] });
 }
 
@@ -525,7 +523,7 @@ function poseFrames(a, pose) {
 }
 async function setOutfit(id) {
   if (!S.avatar.outfits.includes(id)) return;
-  await loadLook('divya', id); divya.look = id; store.set('outfit', id);
+  await loadLook('divya', id); divya.look = id;
   toast('outfit changed ✦');
 }
 
@@ -534,16 +532,17 @@ const picker = $('#picker'), P_ = s => picker.querySelector(s); let onPicked = n
 const TURNS = ['front', 'right', 'back', 'left'];
 function openPicker(then) {
   closeKey(); if (talk || tour) leaveTalk(); keys.clear(); onPicked = then || null; draft = { ...me.look, extras: [...me.look.extras] }; turn = 0;
-  const known = !!saved('character'); P_('#yourName').value = me.name;
-  musicLabel(); picker.showModal(); pickStep(known ? 'look' : 'name', then ? 'welcome back' : 'your character');
+  P_('#yourName').value = me.name;
+  musicLabel(); picker.showModal(); pickStep(then ? 'name' : 'look', 'your character');
 }
 function pickStep(step, hello = 'nice to meet you') {
   P_('.pk-name').hidden = step !== 'name'; P_('.pk-look').hidden = step !== 'look';
-  if (step === 'name') { P_('#yourName').focus(); return; }
+  if (step === 'name') { P_('.pk-hi').hidden = !onPicked; P_('.pk-ask').hidden = !!onPicked; P_('#yourName').focus(); return; }
   P_('#pickTitle').textContent = hello === 'your character' ? hello : me.name ? `${hello}, ${me.name}!` : `${hello}!`;
   drawParts(); preview();
 }
-P_('.pk-name').addEventListener('submit', e => { e.preventDefault(); me.name = P_('#yourName').value.trim().slice(0, 24); store.set('name', me.name); pickStep('look'); P_('[role=tab][aria-selected=true]').focus(); });
+P_('.pk-hi h2').textContent = C.welcome.title; P_('.pk-hi p').textContent = C.welcome.text;
+P_('.pk-name').addEventListener('submit', e => { e.preventDefault(); me.name = P_('#yourName').value.trim().slice(0, 24); pickStep('look'); P_('[role=tab][aria-selected=true]').focus(); });
 P_('#rename').addEventListener('click', () => pickStep('name'));
 function drawParts() {
   P_('.pk-tabs').innerHTML = Object.entries(AV.PARTS).map(([k, p]) => `<button type="button" role="tab" data-part="${k}" aria-selected="${k === part}" ${k === part ? '' : 'tabindex="-1"'}>${p.label}</button>`).join('');
@@ -573,7 +572,7 @@ P_('.pk-turns').addEventListener('click', e => { const d = +e.target.closest('bu
 P_('#surprise').addEventListener('click', () => { draft = AV.randomLook(); drawParts(); preview(); });
 P_('#comeIn').addEventListener('click', async e => {
   const b = e.currentTarget, was = b.textContent; b.textContent = 'coming in…';
-  try { await AV.load(draft); wearLook(draft); store.set('character', JSON.stringify(draft)); picker.close(); } catch { P_('#pickMsg').textContent = 'something didn’t load, try again?'; }
+  try { await AV.load(draft); wearLook(draft); picker.close(); } catch { P_('#pickMsg').textContent = 'something didn’t load, try again?'; }
   b.textContent = was;
 });
 function wearLook(L) {
@@ -816,7 +815,14 @@ function frame(now) {
   updateHud();
   if (!reduce && now - lastGrain > 90) { grain(); lastGrain = now; }
 }
-function grain() { const gr = $('#grain'), gc = gr.getContext('2d'), im = gc.createImageData(256, 256); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } gc.putImageData(im, 0, 0); }
+let noise = null;   // one square of noise, tiled at its real size (stretching it turns the grain into blotches)
+function grain() {
+  const gr = $('#grain'), gc = gr.getContext('2d');
+  if (!noise) { noise = document.createElement('canvas'); noise.width = noise.height = 256; const nc = noise.getContext('2d'), im = nc.createImageData(256, 256); for (let i = 0; i < im.data.length; i += 4) { const v = Math.random() * 255; im.data[i] = im.data[i + 1] = im.data[i + 2] = v; im.data[i + 3] = 255; } nc.putImageData(im, 0, 0); }
+  if (gr.width !== CW || gr.height !== CH) { gr.width = CW; gr.height = CH; }
+  const ox = Math.random() * 256 | 0, oy = Math.random() * 256 | 0;
+  for (let y = -oy; y < CH; y += 256) for (let x = -ox; x < CW; x += 256) gc.drawImage(noise, x, y);
+}
 
 function refreshWx() { W.update(); const l = W.label(), c = $('#wx'); c.hidden = !l; c.textContent = l; document.body.dataset.phase = W.wx.phase; }
 

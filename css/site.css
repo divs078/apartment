@@ -84,6 +84,12 @@ button { font-family: inherit; }
 /* who's visiting? name, then character */
 #picker { width: min(760px, calc(100vw - 20px)); max-height: calc(100dvh - 20px); overflow: auto; border: 0; border-radius: 24px; padding: 24px; background: var(--paper); color: var(--ink); text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
 #picker:has(.pk-name:not([hidden])) { width: min(440px, calc(100vw - 20px)); }
+.pk-hi { display: flex; align-items: center; gap: 18px; text-align: left; margin-bottom: 18px; }
+.pk-hi[hidden] { display: none; }
+.pk-face { flex: none; position: relative; overflow: hidden; width: 112px; height: 124px; border-radius: 18px; background: radial-gradient(ellipse at 50% 88%, #ecd9bd, #f8ecd8 70%); }
+.pk-face img { position: absolute; width: 196px; left: -42px; top: -42px; }
+#picker .pk-hi p { margin: 4px 0 0; }
+#picker .pk-ask { margin-bottom: 14px; }
 #picker::backdrop { background: rgba(20,14,19,.5); }
 #picker h2 { margin: 0; font-size: 28px; font-style: italic; font-weight: 600; overflow-wrap: anywhere; }
 #picker p { margin: 4px 0 14px; color: var(--ink2); }

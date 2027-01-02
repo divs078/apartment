@@ -17,13 +17,18 @@ export const about = [
   "on the side, i'm always picking up new hobbies. outside of my day job i work in wedding planning and fashion tech. i recently signed up for a half marathon, and i love yoga, dance and learning new instruments.",
 ];
 
+/* ---------- the quick hello on the welcome screen, before anything else ---------- */
+export const welcome = {
+  title: 'hi, i’m divya!',
+  text: 'i work in AI and product in new york. when i’m not working, you’ll probably find me running, dancing or planning my next trip. welcome to my little apartment!',
+};
+
 /* ---------- what i say the first time you talk to me. {name} = what the visitor told us (it's left out if they didn't) ---------- */
 export const intro = [
   "oh, hi, {name}! didn't see you there!",
-  "i'm divya — currently navigating life in new york, building things in tech, and trying to figure out what i want to do with the rest of my life.",
-  'i work in AI and product, love exploring new places, and have a habit of picking up approximately seventeen hobbies at once.',
-  "when i'm not working, you'll probably find me running, at corepower, taking a dance class, planning my next trip, or convincing myself i'll finally get good at guitar.",
-  'anyway, welcome to my little apartment!',
+  "i'm currently navigating life in new york, building things in tech, and trying to figure out what i want to do with the rest of my life.",
+  'i love exploring new places, and have a habit of picking up approximately seventeen hobbies at once.',
+  "right now i'm convincing myself i'll finally get good at guitar.",
 ];
 
 /* ---------- the rest of what i say ---------- */
