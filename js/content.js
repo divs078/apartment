@@ -114,6 +114,7 @@ const wearWhatever = { title: 'Wear Whatever', date: 'dec 2026', repo: 'https://
 export const product = {
   projects: [
     { ...wearWhatever, text: 'I buy too many clothes, and not always intentionally, so I built a tool that finds your style in what you already save. It’s easy to save hundreds of outfits without noticing what they have in common. Wear Whatever describes your taste, lets you correct it, and shows how something new compares before you buy it. No closet photos needed.' },
+    { title: 'Keep in Touch on LinkedIn', date: 'jan 2027', text: 'A LinkedIn product brief proposing an AI-assisted way to choose the professional relationships that matter and prompt thoughtful follow-ups. The concept covers the problem, competitive landscape, user flow, AI guardrails, success metrics and MVP scope.', site: 'https://divyasharma0784.substack.com/p/keeping-in-touch-on-linkedin-product' },
   ],
   leadership: [
     { title: 'President', org: 'Product @ GT', date: 'aug 2024 – jun 2025', text: productAtGT },
@@ -180,10 +181,35 @@ export const wedding = {
 
 /* ---------- finance (the green cabinet): no balances, ever ---------- */
 export const finance = {
+  learningIntro: 'learn the basics of trading models without using real money. these demos are for understanding ideas, not investment advice.',
+  learning: [
+    {
+      title: '1. what is a trading model?',
+      text: 'A trading model turns data into a repeatable decision. It usually combines a data source, one or more features, a signal, risk rules, and an execution step. A model makes probabilities clearer, but it can never guarantee a profit.',
+      takeaway: 'A good model is a rule you can explain.',
+    },
+    {
+      title: '2. trend following',
+      text: 'Trend-following models look for prices that are moving consistently in one direction and try to stay with that direction. A moving average can act as a simple trend filter: for example, hold an asset when its monthly close is above its 10-month average.',
+      takeaway: 'Trend models can lag reversals.',
+    },
+    {
+      title: '3. position sizing',
+      text: 'Position sizing decides how much to buy or sell. One common approach is to limit the amount at risk. If you would accept losing $100 and a stop is $2 away from entry, the model might buy no more than 50 shares before other limits.',
+      takeaway: 'Risk should come before the signal.',
+    },
+    {
+      title: '4. backtesting',
+      text: 'Backtesting applies a strategy to historical data. A trustworthy test includes fees, realistic fills, out-of-sample periods, and no look-ahead bias. Excellent historical results can still be caused by overfitting.',
+      takeaway: 'Past performance is evidence, not certainty.',
+    },
+  ],
   projects: [
     { title: 'Equitable Mortgage Lending', date: 'jan – may 2025', text: 'Can a loan approval model be both accurate and fair? On a team of five, we trained three machine learning models on nearly 900,000 public mortgage records, and I built one of them (Naive Bayes). The most accurate model, at 73%, approved some racial groups far less often than others. The fairest dropped to 66%.',
       repo: 'https://github.com/divs078/mortgage-lending-fairness' },
     { title: 'investing dashboard', date: '', text: 'a read-only dashboard for keeping an eye on my own portfolio.' },
+    { title: 'trading model lab', date: 'jan 2027', text: 'Two educational algorithmic trading models: a five-minute SPY momentum bot and a monthly diversified trend-following bot. Both include paper-trading and dry-run safeguards.',
+      repo: 'https://github.com/divs078/trading-model-edu', demo: '' },
   ],
   venture: [
     { title: 'Sector Head, Space Tech', org: 'Georgia Tech Venture Capital', date: '', text: 'We spent the semester researching the space tech field, then pitched a company in it.' },
