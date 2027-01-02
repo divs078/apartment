@@ -1,5 +1,5 @@
 /* What opens when you interact with each object. Words come from content.js. */
-import * as C from './content.js?v=2027010121';
+import * as C from './content.js?v=202701012125';
 import { outlines, project } from './map.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -10,7 +10,7 @@ const list = (items, f) => items.length ? `<ul class="cards">${items.map(f).join
 const card = (title, meta = '', text = '', extra = '') => `<li class="card"><div class="card-h"><b>${esc(title)}</b>${meta ? `<i>${esc(meta)}</i>` : ''}</div>${text ? `<p>${esc(text)}</p>` : ''}${extra}</li>`;
 const chips = arr => `<div class="chips">${arr.map(t => `<span>${esc(t)}</span>`).join('')}</div>`;
 const meta = x => [x.org, x.date].filter(Boolean).join(' · ');
-const links = p => [['github', p.repo], ['try the demo', p.demo], [p.site?.replace(/^https?:\/\/(www\.)?|\/$/g, ''), p.site]].filter(l => l[1]).map(([t, u]) => `<a class="plink" href="${esc(u)}" target="_blank" rel="noopener">${t} →</a>`).join('');
+const links = p => [['github', p.repo], ['try the demo', p.demo], ['read the brief', p.brief], [p.site?.replace(/^https?:\/\/(www\.)?|\/$/g, ''), p.site]].filter(l => l[1]).map(([t, u]) => `<a class="plink" href="${esc(u)}" target="_blank" rel="noopener">${t} →</a>`).join('');
 const h = t => `<h3>${esc(t)}</h3>`;
 
 // a project card, with its longer story one click away

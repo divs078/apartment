@@ -4,8 +4,8 @@
    visitor and divya around it, and lets them talk and do things together (js/actions.js). All words live in content.js. */
 import * as W from './weather.js';
 import { startMusic } from './music.js';
-import { PANELS, SPOT_ICON, ROOM_MENU, SAME, TOUR, EMPTY } from './panels.js?v=2027010121';
-import * as C from './content.js?v=2027010121';
+import { PANELS, SPOT_ICON, ROOM_MENU, SAME, TOUR, EMPTY } from './panels.js?v=202701012125';
+import * as C from './content.js?v=202701012125';
 import * as AV from './avatar.js';
 import { ACTIONS, SPOT_ACTION, DAILY } from './actions.js';
 import { makeDog } from './dog.js';
