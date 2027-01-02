@@ -114,7 +114,7 @@ const wearWhatever = { title: 'Wear Whatever', date: 'dec 2026', repo: 'https://
 export const product = {
   projects: [
     { ...wearWhatever, text: 'I buy too many clothes, and not always intentionally, so I built a tool that finds your style in what you already save. It’s easy to save hundreds of outfits without noticing what they have in common. Wear Whatever describes your taste, lets you correct it, and shows how something new compares before you buy it. No closet photos needed.' },
-    { title: 'Keep in Touch on LinkedIn', date: 'jan 2027', text: 'A LinkedIn product brief proposing an AI-assisted way to choose the professional relationships that matter and prompt thoughtful follow-ups. The concept covers the problem, competitive landscape, user flow, AI guardrails, success metrics and MVP scope.', site: 'https://divyasharma0784.substack.com/p/keeping-in-touch-on-linkedin-product' },
+    { title: 'Keep in Touch on LinkedIn', date: 'jan 2027', text: 'A LinkedIn product brief proposing an AI-assisted way to choose the professional relationships that matter and prompt thoughtful follow-ups. The concept covers the problem, competitive landscape, user flow, AI guardrails, success metrics and MVP scope.', site: 'https://divyasharma0784.substack.com/p/e176ba41-979d-44a6-b3b8-2fedeaec21a9' },
   ],
   leadership: [
     { title: 'President', org: 'Product @ GT', date: 'aug 2024 – jun 2025', text: productAtGT },
