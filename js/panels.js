@@ -1,5 +1,5 @@
 /* What opens when you interact with each object. Words come from content.js. */
-import * as C from './content.js';
+import * as C from './content.js?v=20270102';
 import { outlines, project } from './map.js';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
