@@ -145,7 +145,7 @@ function financePanel() {
     </button>`;
 
   return `${h('fintech projects')}${list(C.finance.projects.filter(p => p.title !== 'learning about trading models & algorithms'), p => card(p.title, p.date, p.text, links(p)))}
-    ${h('personal finance')}${learningPreview}
+    ${h('personal finance')}${learningPreview}${list([C.finance.volunteering], v => card(v.title, '', v.text))}
     ${h('venture')}${list(C.finance.venture, v => card(v.title, meta(v), v.text))}`;
 }
 
