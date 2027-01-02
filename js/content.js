@@ -208,8 +208,6 @@ export const finance = {
     { title: 'Equitable Mortgage Lending', date: 'jan – may 2025', text: 'Can a loan approval model be both accurate and fair? On a team of five, we trained three machine learning models on nearly 900,000 public mortgage records, and I built one of them (Naive Bayes). The most accurate model, at 73%, approved some racial groups far less often than others. The fairest dropped to 66%.',
       repo: 'https://github.com/divs078/mortgage-lending-fairness' },
     { title: 'investing dashboard', date: '', text: 'a read-only dashboard for keeping an eye on my own portfolio.' },
-    { title: 'learning about trading models & algorithms', date: 'jan 2027', text: 'A personal project started from a simple question: how do people turn market data into trading decisions? I’ve been investing for a while, so I started building and experimenting with two small models — a five-minute SPY momentum strategy and a monthly diversified trend-following strategy — as a way to teach myself. The tool includes dry-run and paper-trading safeguards so learning does not require real-money trading.',
-      repo: 'https://github.com/divs078/trading-model-edu', demo: '' },
   ],
   venture: [
     { title: 'Sector Head, Space Tech', org: 'Georgia Tech Venture Capital', date: '', text: 'We spent the semester researching the space tech field, then pitched a company in it.' },

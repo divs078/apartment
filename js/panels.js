@@ -137,24 +137,15 @@ function nycPanel(ctx) {
 }
 
 function financePanel() {
-  const lessons = C.finance.learning.map((lesson, i) => `
-    <details class="learn-lesson" ${i === 0 ? 'open' : ''}>
-      <summary><b>${esc(lesson.title)}</b><span aria-hidden="true">＋</span></summary>
-      <p>${esc(lesson.text)}</p>
-      <p class="learn-takeaway"><b>remember:</b> ${esc(lesson.takeaway)}</p>
-    </details>`).join('');
-
   const learningPreview = `
     <button class="learn-preview" type="button" data-learning-open>
-      <span class="learn-preview-label">personal finance project</span>
       <b>learning about trading models &amp; algorithms</b>
       <p>${esc(C.finance.learningIntro)}</p>
       <span class="learn-preview-action">open the learning lab →</span>
     </button>`;
 
-  return `${h('personal finance')}
-    ${learningPreview}
-    ${h('fintech projects')}${list(C.finance.projects.filter(p => p.title !== 'learning about trading models & algorithms'), p => card(p.title, p.date, p.text, links(p)))}
+  return `${h('fintech projects')}${list(C.finance.projects.filter(p => p.title !== 'learning about trading models & algorithms'), p => card(p.title, p.date, p.text, links(p)))}
+    ${h('personal finance')}${learningPreview}
     ${h('venture')}${list(C.finance.venture, v => card(v.title, meta(v), v.text))}`;
 }
 
